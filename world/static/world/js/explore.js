@@ -8,7 +8,7 @@ const WALK = 6.5;
 const RUN = 11.5;
 const GRAVITY = 28;
 const JUMP = 9.5;
-const NEAR = { web: 13, ai: 12, mobile: 11, blog: 12, contact: 12 };
+const NEAR = { om: 8, web: 13, ai: 12, desktop: 12, mobile: 11, blog: 12, contact: 12 };
 const sstep = THREE.MathUtils.smoothstep;
 
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));

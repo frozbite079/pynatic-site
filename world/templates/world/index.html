@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
-  <title>Pynatic — Web, AI &amp; Mobile development</title>
-  <meta name="description" content="Pynatic builds web apps, AI products and mobile apps. Explore our services in an interactive 3D meadow.">
+  <title>Pynatic — Web, AI, Desktop &amp; Mobile development</title>
+  <meta name="description" content="Pynatic builds web apps, AI products, desktop applications and mobile apps. Explore our services in an interactive 3D meadow.">
   <link rel="stylesheet" href="{% static 'world/css/style.css' %}">
+  {{ founder|json_script:"founder-data" }}
   <noscript><meta http-equiv="refresh" content="0; url={% url 'world:classic' %}"></noscript>
   <script type="importmap">
   {
@@ -30,23 +31,24 @@
     <nav aria-label="Sections">
       <a href="#web" data-stop="1">Web</a>
       <a href="#ai" data-stop="2">AI</a>
-      <a href="#mobile" data-stop="3">Mobile</a>
-      <a href="#blog" data-stop="4">Blog</a>
+      <a href="#desktop" data-stop="3">Desktop</a>
+      <a href="#mobile" data-stop="4">Mobile</a>
+      <a href="#blog" data-stop="5">Blog</a>
       <a href="{% url 'world:classic' %}" class="nav__classic" title="Switch to the regular website">Classic site</a>
       <button type="button" class="nav__music" id="music-btn" aria-pressed="false" title="Relaxing music on/off"><span aria-hidden="true">🎵</span> Music</button>
       <button type="button" class="nav__explore" id="explore-btn" aria-pressed="false">🧭 Explore as Sprout</button>
-      <a href="#contact" data-stop="5" class="nav__cta">Say hello</a>
+      <a href="#contact" data-stop="6" class="nav__cta">Say hello</a>
     </nav>
   </header>
 
   <ol class="dots" aria-hidden="true">
-    <li data-stop="0"></li><li data-stop="1"></li><li data-stop="2"></li><li data-stop="3"></li><li data-stop="4"></li><li data-stop="5"></li>
+    <li data-stop="0"></li><li data-stop="1"></li><li data-stop="2"></li><li data-stop="3"></li><li data-stop="4"></li><li data-stop="5"></li><li data-stop="6"></li>
   </ol>
 
   <main>
     <section class="stop stop--hero" id="top" data-stop="0">
       <div class="hero">
-        <p class="hero__kicker">Web · AI · Mobile</p>
+        <p class="hero__kicker">Web · AI · Desktop · Mobile</p>
         <h1>Pynatic</h1>
         <p class="hero__lead">We grow digital things by hand — in a sunny meadow where every idea gets room to bloom.</p>
         <div class="hero__actions">
@@ -71,9 +73,9 @@
     </section>
     {% endfor %}
 
-    <section class="stop stop--left" id="blog" data-stop="4">
+    <section class="stop stop--left" id="blog" data-stop="5">
       <article class="panel" style="--accent: #2f8f83">
-        <p class="panel__kicker">04 / BLOG</p>
+        <p class="panel__kicker">05 / BLOG</p>
         <h2>The reading pavilion</h2>
         <p class="panel__tagline">Short, practical notes from the meadow.</p>
         <ul class="posts">
@@ -85,9 +87,9 @@
       </article>
     </section>
 
-    <section class="stop stop--right" id="contact" data-stop="5">
+    <section class="stop stop--right" id="contact" data-stop="6">
       <article class="panel panel--form" style="--accent: #ff8a5c">
-        <p class="panel__kicker">05 / CAMPFIRE</p>
+        <p class="panel__kicker">06 / CAMPFIRE</p>
         <h2>Let’s build something</h2>
         <p class="panel__tagline">Drop a note in the mailbox — we reply within a day.</p>
         <form id="contact-form" method="post" action="{% url 'world:contact' %}" novalidate>
@@ -110,17 +112,18 @@
   <div id="hud" hidden>
     <button class="btn btn--small" type="button" id="hud-exit">← Back to the tour</button>
     <details class="quest" id="quest" open>
-      <summary><span>🍃 Meadow quest</span> <b id="quest-count">0/6</b></summary>
+      <summary><span>🍃 Meadow quest</span> <b id="quest-count">0/7</b></summary>
       <div class="quest__bar"><i id="quest-bar"></i></div>
       <ul class="quest__list" id="quest-list">
         <li data-q="web"><span class="tick"></span>Visit the Web cottage</li>
         <li data-q="ai"><span class="tick"></span>Visit the AI shrine</li>
+        <li data-q="desktop"><span class="tick"></span>Visit the Desktop studio</li>
         <li data-q="mobile"><span class="tick"></span>Visit the Mobile windmill</li>
         <li data-q="blog"><span class="tick"></span>Browse the Blog pavilion</li>
         <li data-q="contact"><span class="tick"></span>Warm up at the campfire</li>
         <li data-q="leaves"><span class="tick"></span>Collect glowing leaves <b id="quest-leaves">0/12</b></li>
       </ul>
-      <p class="quest__reward" id="quest-reward">Finish all six and Sprout gets brand-new clothes.</p>
+      <p class="quest__reward" id="quest-reward">Finish all seven and Sprout gets brand-new clothes.</p>
       <button class="btn btn--small" type="button" id="quest-reset" hidden>Restart quest</button>
     </details>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

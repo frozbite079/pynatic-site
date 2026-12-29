@@ -14,7 +14,7 @@ from .models import Service
 def index(request):
     services = [s.as_dict() for s in Service.objects.all()]
     interests = [s['title'] for s in services] + ['Something else']
-    return render(request, 'world/index.html', {'services': services, 'interests': interests, 'posts': content.POSTS[:3]})
+    return render(request, 'world/index.html', {'services': services, 'interests': interests, 'posts': content.POSTS[:3], 'founder': content.FOUNDER})
 
 
 @require_POST
@@ -38,6 +38,7 @@ def _service_ctx(service):
 def _classic_ctx(**extra):
     return {
         'brand': content.BRAND,
+        'founder': content.FOUNDER,
         'all_services': [_service_ctx(s) for s in Service.objects.all()],
         **extra,
     }

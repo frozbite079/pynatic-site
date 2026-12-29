@@ -391,6 +391,51 @@ export function phoneScreenTexture() {
   return toTexture(c, { wrap: false });
 }
 
+// A desktop app window: title bar, sidebar, a bar chart and a few list rows.
+export function desktopScreenTexture(accent = '#8f7bff') {
+  const w = 640;
+  const h = 400;
+  const c = makeCanvas(w, h);
+  const g = c.getContext('2d');
+  g.fillStyle = '#1f2440';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#2b3158';
+  g.fillRect(0, 0, w, 44);
+  ['#ff6b6b', '#ffd93d', '#6bcb77'].forEach((col, i) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(26 + i * 26, 22, 8, 0, 7);
+    g.fill();
+  });
+  g.fillStyle = 'rgba(255,255,255,0.85)';
+  g.font = `bold 20px ${HAND_FONT}`;
+  g.textAlign = 'center';
+  g.fillText('Pynatic Studio', w / 2, 29);
+  g.fillStyle = '#262c52';
+  g.fillRect(0, 44, 150, h - 44);
+  for (let i = 0; i < 6; i++) {
+    g.fillStyle = i === 1 ? accent : 'rgba(255,255,255,0.22)';
+    roundRect(g, 18, 66 + i * 42, 114, 26, 8);
+    g.fill();
+  }
+  const bars = [0.45, 0.7, 0.5, 0.9, 0.62, 0.8];
+  bars.forEach((v, i) => {
+    g.fillStyle = i === 3 ? '#ffd34d' : accent;
+    roundRect(g, 182 + i * 62, 250 - v * 130, 40, v * 130, 8);
+    g.fill();
+  });
+  for (let i = 0; i < 3; i++) {
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    roundRect(g, 182, 280 + i * 34, 420 - i * 60, 14, 7);
+    g.fill();
+  }
+  g.fillStyle = 'rgba(255,255,255,0.9)';
+  g.font = `bold 24px ${HAND_FONT}`;
+  g.textAlign = 'left';
+  g.fillText('Hello, desktop!', 182, 84);
+  return toTexture(c, { wrap: false });
+}
+
 export function runeTexture(color = '#7be0ff') {
   const size = 512;
   const c = makeCanvas(size);
@@ -499,5 +544,32 @@ export function bookPageTexture(variant = 0) {
   g.beginPath();
   g.ellipse(w - 56, h - 64, 18, 28, 0.6, 0, Math.PI * 2);
   g.fill();
+  return toTexture(c, { wrap: false });
+}
+
+// Speech-bubble label that floats above a character.
+export function bubbleTexture(text) {
+  const w = 512;
+  const h = 200;
+  const c = makeCanvas(w, h);
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff6dd';
+  g.strokeStyle = '#5a381f';
+  g.lineWidth = 8;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.roundRect(14, 14, w - 28, 128, 40);
+  g.moveTo(w / 2 - 22, 140);
+  g.lineTo(w / 2, 186);
+  g.lineTo(w / 2 + 22, 140);
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#fff6dd';
+  g.fillRect(w / 2 - 20, 136, 40, 10);
+  g.fillStyle = '#5a381f';
+  g.font = `700 52px ${HAND_FONT}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text, w / 2, 80);
   return toTexture(c, { wrap: false });
 }

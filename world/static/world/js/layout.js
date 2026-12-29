@@ -7,8 +7,10 @@ const PATH_POINTS = [
 ];
 
 export const LANDMARK_POS = {
+  om: new THREE.Vector3(9, 0, 28),
   web: new THREE.Vector3(-12, 0, -2),
   ai: new THREE.Vector3(13, 0, -52),
+  desktop: new THREE.Vector3(15, 0, -74),
   mobile: new THREE.Vector3(-14, 0, -93),
   blog: new THREE.Vector3(16, 0, -110),
   contact: new THREE.Vector3(7, 0, -128),
@@ -27,7 +29,8 @@ export const STOPS = [
   stop('hero', [0, 7, 46], [-2, 8, 0]),
   stop('web', [3, 4.8, 11], [-12, 5, -2], 24),
   stop('ai', [2, 6, -35], [13, 6, -52], -24),
-  stop('mobile', [1, 6, -77], [-14, 6.5, -93], 24),
+  stop('desktop', [2, 6, -59], [15, 5, -74], 24),
+  stop('mobile', [1, 6, -77], [-14, 6.5, -93], -24),
   stop('blog', [1, 6.4, -90], [16, 4.4, -110], -25),
   stop('contact', [3, 4.6, -112], [7, 4, -128], 24),
 ];

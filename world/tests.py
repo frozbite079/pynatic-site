@@ -8,7 +8,7 @@ class WorldTests(TestCase):
     def test_index_renders_seeded_services_from_database(self):
         res = self.client.get(reverse('world:index'))
         self.assertEqual(res.status_code, 200)
-        for title in ('Web Development', 'AI Development', 'Mobile App Development'):
+        for title in ('Web Development', 'AI Development', 'Desktop Application', 'Mobile App Development'):
             self.assertContains(res, title)
         self.assertContains(res, 'three.module.js')
 
@@ -18,7 +18,19 @@ class WorldTests(TestCase):
         self.assertContains(res, 'id="blog"')
         self.assertContains(res, 'data-q="blog"')
         self.assertContains(res, reverse('world:classic_post', args=[POSTS[0]['slug']]))
-        self.assertContains(res, 'id="contact" data-stop="5"')
+        self.assertContains(res, 'id="contact" data-stop="6"')
+        self.assertContains(res, 'id="desktop" data-stop="3"')
+        self.assertContains(res, 'data-q="desktop"')
+
+    def test_developer_profile_on_classic_and_3d_pages(self):
+        for name in ('world:classic_about', 'world:classic'):
+            res = self.client.get(reverse(name))
+            self.assertContains(res, 'Om Badhe')
+            self.assertContains(res, 'linkedin.com/in/om-badhe-25123b2b7')
+            self.assertContains(res, 'Diploma in Computer Science')
+        res = self.client.get(reverse('world:index'))
+        self.assertContains(res, 'id="founder-data"')
+        self.assertContains(res, 'Do you know Om Badhe?')
 
     def test_3d_page_has_quest_panel(self):
         res = self.client.get(reverse('world:index'))
@@ -97,3 +109,12 @@ class ClassicSiteTests(TestCase):
         res = self.client.get(reverse('world:index'))
         self.assertContains(res, reverse('world:classic'))
         self.assertContains(res, 'id="explore-btn"')
+
+
+class DesktopServiceTests(TestCase):
+    def test_desktop_service_on_classic_site(self):
+        res = self.client.get(reverse('world:classic_service', args=['desktop']))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'Desktop Application')
+        self.assertContains(res, 'Windows, macOS and Linux')
+        self.assertContains(self.client.get(reverse('world:classic_services')), 'Desktop Application')

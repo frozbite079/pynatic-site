@@ -1,0 +1,21 @@
+<section class="section founder-section" id="developer">
+  <div class="container">
+    <div class="founder reveal">
+      <div class="founder__avatar" aria-hidden="true"><span>{{ founder.initials }}</span></div>
+      <div class="founder__body">
+        <p class="eyebrow">Meet the developer</p>
+        <h2>{{ founder.name }}</h2>
+        <p class="founder__role">{{ founder.role }}</p>
+        <p>{{ founder.bio }}</p>
+        <ul class="chips">
+          {% for e in founder.education %}<li>{{ e }}</li>{% endfor %}
+          <li class="chips__accent">{{ founder.interest }}</li>
+        </ul>
+        <div class="founder__actions">
+          <a class="btn btn--primary" href="{{ founder.linkedin }}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--ghost" href="{% url 'world:index' %}">Meet Om in the 3D world</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

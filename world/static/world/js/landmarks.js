@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { LANDMARK_POS, STOPS, heightAt, mulberry } from './layout.js';
 import { part, toon } from './common.js';
+import { createCharacter } from './character.js';
 import {
-  balloonTexture, bookPageTexture, browserTexture, phoneScreenTexture, plasterTexture, roofTexture,
+  balloonTexture, bookPageTexture, bubbleTexture, browserTexture, desktopScreenTexture, phoneScreenTexture, plasterTexture, roofTexture,
   runeTexture, stoneTexture, textPlate, woodTexture,
 } from './textures.js';
 
@@ -368,6 +369,107 @@ function buildMobile() {
 }
 
 // ---------------------------------------------------------------------------
+function buildDesktop() {
+  const g = new THREE.Group();
+  const stone = toon({ map: stoneTexture() });
+  const wood = toon({ map: woodTexture() });
+  const metal = toon({ color: '#aeb6d6' });
+  const dark = toon({ color: '#2b3158' });
+
+  const foot = part(new THREE.CylinderGeometry(4.2, 4.5, 0.8, 8), stone, { outline: 0.06 });
+  foot.position.y = 0.4;
+  const desk = part(new THREE.BoxGeometry(7, 0.5, 3.2), wood, { outline: 0.06 });
+  desk.position.set(0, 2.1, 0);
+  [[-3.1, -1.3], [3.1, -1.3], [-3.1, 1.3], [3.1, 1.3]].forEach(([x, z]) => {
+    const leg = part(new THREE.BoxGeometry(0.4, 1.4, 0.4), wood, { outline: 0.04 });
+    leg.position.set(x, 1.4, z);
+    g.add(leg);
+  });
+  g.add(foot, desk);
+
+  // Monitor
+  const stand = part(new THREE.CylinderGeometry(0.22, 0.4, 1.2, 10), metal, { outline: 0.04 });
+  stand.position.set(0, 2.95, -0.4);
+  const standBase = part(new THREE.CylinderGeometry(1, 1.1, 0.15, 16), metal, { outline: 0.04 });
+  standBase.position.set(0, 2.43, -0.4);
+  const bezel = part(new THREE.BoxGeometry(5.2, 3.3, 0.3), dark, { outline: 0.06 });
+  bezel.position.set(0, 5, -0.4);
+  const screenMat = new THREE.MeshBasicMaterial({ map: desktopScreenTexture() });
+  screenMat.color.setScalar(1.1);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.95), screenMat);
+  screen.position.set(0, 5, -0.24);
+  g.add(stand, standBase, bezel, screen);
+
+  const keyboard = part(new THREE.BoxGeometry(2.6, 0.14, 0.9), toon({ color: '#e8ecff' }), { outline: 0.04 });
+  keyboard.position.set(-0.4, 2.42, 0.9);
+  const keyRows = new THREE.Group();
+  for (let r = 0; r < 3; r++) {
+    for (let k = 0; k < 9; k++) {
+      const key = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.2), toon({ color: (r + k) % 5 === 0 ? '#8f7bff' : '#b9c2e6' }));
+      key.position.set(-1.1 + k * 0.275, 0.1, -0.25 + r * 0.25);
+      keyRows.add(key);
+    }
+  }
+  keyboard.add(keyRows);
+  const mouse = part(new THREE.SphereGeometry(0.22, 12, 10), toon({ color: '#e8ecff' }), { outline: 0.04 });
+  mouse.scale.set(0.8, 0.6, 1.2);
+  mouse.position.set(1.9, 2.5, 0.9);
+  g.add(keyboard, mouse);
+
+  // Tower PC with breathing LEDs
+  const tower = part(new THREE.BoxGeometry(1.5, 3, 1.5), dark, { outline: 0.06 });
+  tower.position.set(4.6, 1.5, -0.8);
+  const ledColors = ['#6fe3ff', '#b9f27c', '#ff8fb8'];
+  const leds = ledColors.map((c, i) => {
+    const led = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), glow(...new THREE.Color(c).toArray().map((v) => v * 1.6)));
+    led.position.set(-0.4 + i * 0.4, 2.5, 0.76);
+    tower.add(led);
+    return led;
+  });
+  const vent = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.7), glow(0.12, 0.14, 0.26));
+  vent.position.set(0, 1.4, 0.76);
+  tower.add(vent);
+  g.add(tower);
+
+  // Floating app windows orbiting the desk
+  const accents = ['#8f7bff', '#6fe3ff', '#ffd34d', '#ff8fb8'];
+  const wins = accents.map((c, i) => {
+    const win = new THREE.Group();
+    const frame = part(new THREE.BoxGeometry(1.6, 1.1, 0.1), toon({ color: c, emissive: c, emissiveIntensity: 0.3 }), { outline: 0.04, cast: false });
+    const body = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.8), glow(1.05, 1.05, 1.1));
+    body.position.set(0, -0.08, 0.06);
+    win.add(frame, body);
+    win.userData.a = (i / accents.length) * Math.PI * 2;
+    g.add(win);
+    return win;
+  });
+
+  const light = new THREE.PointLight('#a99cff', 18, 16, 2);
+  light.position.set(0, 5, 3.5);
+  g.add(light);
+
+  const sign = signpost('DESKTOP', { color: '#5a4fcf' });
+  sign.position.set(-4.4, 0, 4);
+  sign.rotation.y = 0.35;
+  g.add(sign);
+  [[4.8, 3.4, 0.9], [-5, -2.4, 0.8]].forEach(([x, z, r]) => {
+    const b = bush('#78c444', r);
+    b.position.set(x, r * 0.5, z);
+    g.add(b);
+  });
+
+  g.userData.update = (t) => {
+    wins.forEach((w) => {
+      const a = w.userData.a + t * 0.5;
+      w.position.set(Math.cos(a) * 4.6, 6.6 + Math.sin(a * 2 + t) * 0.35, Math.sin(a) * 2.6 - 0.4);
+      w.rotation.y = -Math.cos(a) * 0.5;
+    });
+    leds.forEach((l, i) => { l.scale.setScalar(0.8 + 0.3 * Math.sin(t * 3 + i * 1.7)); });
+  };
+  return g;
+}
+
+// ---------------------------------------------------------------------------
 function buildContact() {
   const g = new THREE.Group();
   const wood = toon({ map: woodTexture() });
@@ -584,6 +686,89 @@ function buildBlog() {
   return g;
 }
 
+
+// ---------------------------------------------------------------------------
+// Om Badhe: the developer of the site, a friendly NPC with a floating neural-net hologram.
+function buildOm() {
+  const g = new THREE.Group();
+  const stone = toon({ map: stoneTexture() });
+  const pad = part(new THREE.CylinderGeometry(1.9, 2.1, 0.3, 14), stone, { outline: 0.05 });
+  pad.position.y = 0.15;
+  g.add(pad);
+
+  const om = createCharacter({ npc: true });
+  om.scale.setScalar(1.3);
+  om.position.y = 0.3;
+  g.add(om);
+
+  // Floating neural network (3-4-3 nodes), a nod to his AI/ML work.
+  const net = new THREE.Group();
+  net.position.y = 4.6;
+  const layers = [3, 4, 3];
+  const nodeGeo = new THREE.SphereGeometry(0.12, 10, 8);
+  const colors = [[0.5, 1.8, 2.2], [2.2, 1.6, 0.5], [0.8, 2.2, 0.9]];
+  const pts = [];
+  layers.forEach((n, li) => {
+    for (let i = 0; i < n; i++) {
+      const p = new THREE.Vector3((li - 1) * 0.9, (i - (n - 1) / 2) * 0.55, 0);
+      pts.push({ li, p });
+      const node = new THREE.Mesh(nodeGeo, glow(...colors[li]));
+      node.position.copy(p);
+      net.add(node);
+    }
+  });
+  const lineVerts = [];
+  pts.forEach((a) => pts.forEach((b) => {
+    if (b.li === a.li + 1) lineVerts.push(a.p.x, a.p.y, a.p.z, b.p.x, b.p.y, b.p.z);
+  }));
+  net.add(new THREE.LineSegments(
+    new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3)),
+    new THREE.LineBasicMaterial({ color: '#9fe4ff', transparent: true, opacity: 0.65 }),
+  ));
+  g.add(net);
+
+  const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTexture('Hi, I\u2019m Om!'), transparent: true, depthWrite: false, fog: false }));
+  bubble.scale.set(3.4, 1.33, 1);
+  bubble.position.y = 3.6;
+  g.add(bubble);
+
+  const sign = signpost('MEET OM', { color: '#2e3a8c' });
+  sign.position.set(2.8, 0, 1.8);
+  sign.rotation.y = -0.3;
+  g.add(sign);
+  const b = bush('#6fbf3f', 0.7);
+  b.position.set(-2.6, 0.35, 0.8);
+  g.add(b);
+
+  let lastT = 0;
+  let nextWave = 3;
+  g.userData.wave = () => om.userData.wave(2.4);
+  // Turns Om toward the player (or back to the tour camera) so he seems to notice visitors.
+  const home = { yaw: null };
+  g.userData.track = (pos, active, dt) => {
+    if (home.yaw === null) home.yaw = g.rotation.y;
+    let want = home.yaw;
+    const dx = pos.x - g.position.x;
+    const dz = pos.z - g.position.z;
+    if (active && dx * dx + dz * dz < 20 * 20) want = Math.atan2(dx, dz);
+    const d = Math.atan2(Math.sin(want - g.rotation.y), Math.cos(want - g.rotation.y));
+    g.rotation.y += d * (1 - Math.exp(-dt * 5));
+  };
+  g.userData.update = (t) => {
+    const dt = Math.min(Math.max(t - lastT, 0), 0.1);
+    lastT = t;
+    om.userData.update(dt, t, 0, false, 0);
+    if (t > nextWave) {
+      om.userData.wave(1.8);
+      nextWave = t + 7;
+    }
+    net.rotation.y = t * 0.7;
+    net.position.y = 4.6 + Math.sin(t * 1.6) * 0.15;
+    bubble.position.y = 3.6 + Math.sin(t * 2.2) * 0.08;
+  };
+  return g;
+}
+
 // Walk-blocking circles in each landmark's local space (x right, z toward the camera): [x, z, radius].
 const AI_STONES = Array.from({ length: 6 }, (_, i) => {
   const a = (i / 6) * Math.PI * 2 + 0.3;
@@ -592,7 +777,9 @@ const AI_STONES = Array.from({ length: 6 }, (_, i) => {
 const COLLIDERS = {
   web: [[-1.8, 0, 3.4], [1.8, 0, 3.4], [-3.5, -1.6, 1.8]],
   ai: AI_STONES,
+  desktop: [[0, 0.2, 3.6], [-4, 4, 0.4], [4.6, -0.8, 1.1]],
   mobile: [[0, 0, 3.3]],
+  om: [[0, 0, 0.9], [2.8, 1.8, 0.4], [-2.6, 0.8, 0.6]],
   blog: [...Array.from({ length: 6 }, (_, i) => [Math.cos((i / 6) * Math.PI * 2) * 3.4, Math.sin((i / 6) * Math.PI * 2) * 3.4, 0.4]), [0, 0, 1.1], [-2.1, 2.6, 0.6], [-3.8, 4.4, 0.4]],
   contact: [[-3.8, -1.2, 2.3], [1.2, 2.2, 1.3], [4.6, 4.2, 0.6], [-0.8, 5.6, 0.4]],
 };
@@ -601,11 +788,13 @@ const PLATFORMS = { ai: { r: 5.2, h: 0.7 } };
 
 export function createLandmarks() {
   const defs = [
+    ['om', buildOm, 0],
     ['web', buildWeb, 1],
     ['ai', buildAI, 2],
-    ['mobile', buildMobile, 3],
-    ['blog', buildBlog, 4],
-    ['contact', buildContact, 5],
+    ['desktop', buildDesktop, 3],
+    ['mobile', buildMobile, 4],
+    ['blog', buildBlog, 5],
+    ['contact', buildContact, 6],
   ];
   return defs.map(([key, build, stop]) => {
     const group = build();

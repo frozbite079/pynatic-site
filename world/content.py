@@ -25,6 +25,17 @@ EXTRAS = {
         ],
         'outcome': 'AI that solves a real task in your product, not a demo that stays in a notebook.',
     },
+    'desktop': {
+        'icon': 'desktop',
+        'tagline': 'Fast, reliable desktop apps for Windows, macOS and Linux.',
+        'highlights': [
+            'Cross-platform desktop apps for Windows, macOS and Linux',
+            'Offline-first tools with local storage and background sync',
+            'File system, printer, USB and system-tray integrations',
+            'Installers, code signing and automatic updates',
+        ],
+        'outcome': 'A dependable desktop tool your team installs once and uses every day.',
+    },
     'mobile': {
         'icon': 'mobile',
         'tagline': 'Native-feeling apps for iOS and Android.',
@@ -47,7 +58,7 @@ DEFAULT_EXTRA = {
 PROCESS = [
     ('Discover', 'Problem framing, user conversations and a clear product thesis before any code.'),
     ('Architect', 'Data model, system design and a shared design foundation for web and mobile.'),
-    ('Build', 'Web, AI and mobile work shipped in short, reviewable increments you can try every week.'),
+    ('Build', 'Web, AI, desktop and mobile work shipped in short, reviewable increments you can try every week.'),
     ('Launch', 'Staged release, store review, analytics and monitoring from day one.'),
     ('Operate', 'We keep it running and improving, and carry what users teach us into the next release.'),
 ]
@@ -63,7 +74,7 @@ ENGAGEMENTS = [
     {
         'name': 'Co-build',
         'blurb': 'We build the product with you as one team, from first sketch to launch.',
-        'points': ['One squad, one codebase, no hand-offs', 'Web, AI and mobile under one roof',
+        'points': ['One squad, one codebase, no hand-offs', 'Web, AI, desktop and mobile under one roof',
                    'Milestones tied to goals we share'],
         'interest': 'Web Development',
     },
@@ -172,3 +183,24 @@ POSTS = [
         ],
     },
 ]
+
+
+FOUNDER = {
+    'name': 'Om Badhe',
+    'role': 'Developer of Pynatic',
+    'initials': 'OB',
+    'linkedin': 'https://www.linkedin.com/in/om-badhe-25123b2b7/',
+    'interest': 'AI / ML development',
+    'education': ['M.Tech', 'B.Tech', 'Diploma in Computer Science'],
+    'bio': (
+        'Om Badhe is the developer behind Pynatic. He studied computer science through a Diploma, a B.Tech and an M.Tech, '
+        'and he is especially enthusiastic about AI and machine-learning development.'
+    ),
+    # What the character in the 3D meadow says, one line per click.
+    'dialogue': [
+        'Hey! Do you know Om Badhe? He is the developer who built this whole meadow. Yes, even me!',
+        'Om has studied computer science all the way: a Diploma, a B.Tech and an M.Tech. That is a lot of learning!',
+        'These days he is really enthusiastic about AI and machine-learning development, and it shows in everything he builds here.',
+        'Want to connect with him? Say hi on LinkedIn!',
+    ],
+}

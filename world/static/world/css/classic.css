@@ -288,3 +288,15 @@ ul.plain a:hover { color: var(--brand); }
   [data-speed], [data-parallax] { transform: none !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* ---- Meet the developer ---- */
+.founder { display: grid; grid-template-columns: auto 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; padding: clamp(1.5rem, 4vw, 2.6rem); border: 1px solid var(--line); border-radius: 28px; background: var(--surface); }
+.founder__avatar { width: clamp(110px, 16vw, 170px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 25%, #1fa493, var(--brand-ink)); color: #f2fbf8; font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: 0.04em; box-shadow: 0 0 0 8px var(--bg-alt); }
+.founder h2 { margin: 0; }
+.founder__role { color: var(--brand); font-weight: 600; margin: 0.2rem 0 0.8rem; }
+.founder__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.4rem; }
+.chips .chips__accent { background: var(--brand); border-color: var(--brand); color: #fff; }
+.legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+@media (max-width: 640px) {
+  .founder { grid-template-columns: 1fr; text-align: left; }
+}

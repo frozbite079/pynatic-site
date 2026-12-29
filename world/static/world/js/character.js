@@ -4,7 +4,7 @@ import { part, toon } from './common.js';
 const INK = '#3a2a22';
 
 // "Sprout": a small hand-painted traveller with a straw hat, a red cape and a backpack.
-export function createCharacter() {
+export function createCharacter({ npc = false } = {}) {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
@@ -148,6 +148,33 @@ export function createCharacter() {
   flower.visible = false;
   heroGear.add(star, ...pads);
   capeTrim.visible = false;
+
+  if (npc) {
+    // "Om": a bearded-free, bespectacled developer in a deep-blue hoodie, no hat, cape or backpack.
+    cape.visible = pack.visible = roll.visible = false;
+    [brim, crown, band, feather].forEach((m) => { m.visible = false; });
+    tunic.color.set('#2e3a8c');
+    trouser.color.set('#2b2f45');
+    boot.color.set('#f1ece0');
+    hair.color.set('#1d1613');
+    scarf.visible = false;
+    const lens = toon({ color: '#9fe4ff', transparent: true, opacity: 0.45 });
+    const rim = toon({ color: '#2a1a14' });
+    [-1, 1].forEach((sx) => {
+      const ring = part(new THREE.TorusGeometry(0.13, 0.025, 8, 18), rim);
+      ring.position.set(sx * 0.17, -0.03, 0.43);
+      const glass = new THREE.Mesh(new THREE.CircleGeometry(0.125, 16), lens);
+      glass.position.set(sx * 0.17, -0.03, 0.425);
+      head.add(ring, glass);
+    });
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.025), rim);
+    bridge.position.set(0, -0.02, 0.44);
+    head.add(bridge);
+    const hood = part(new THREE.TorusGeometry(0.36, 0.12, 8, 18), tunic, { outline: 0.02, outlineColor: INK });
+    hood.position.set(0, 1.5, -0.08);
+    hood.rotation.x = Math.PI / 2;
+    body.add(hood);
+  }
 
   const OUTFITS = {
     base: { tunic: '#34a39b', cloth: '#e0584f', trouser: '#6b4f8f', boot: '#6e4426', straw: '#f2cf6e' },

@@ -64,7 +64,7 @@ const prompt = document.getElementById('hud-prompt');
 const card = document.getElementById('info-card');
 const cardBody = document.getElementById('info-body');
 const isTouch = matchMedia('(pointer: coarse)').matches;
-const LABELS = { web: 'the Web cottage', ai: 'the AI shrine', mobile: 'the Mobile windmill', blog: 'the Blog pavilion', contact: 'the campfire' };
+const LABELS = { web: 'the Web cottage', ai: 'the AI shrine', desktop: 'the Desktop studio', mobile: 'the Mobile windmill', blog: 'the Blog pavilion', om: 'Om Badhe', contact: 'the campfire' };
 let world = null;
 let exploring = false;
 let savedScroll = 0;
@@ -169,6 +169,7 @@ function renderQuest() {
   const state = {
     web: quest.visited.includes('web'),
     ai: quest.visited.includes('ai'),
+    desktop: quest.visited.includes('desktop'),
     mobile: quest.visited.includes('mobile'),
     blog: quest.visited.includes('blog'),
     contact: quest.visited.includes('contact'),
@@ -177,13 +178,13 @@ function renderQuest() {
   const doneCount = Object.values(state).filter(Boolean).length;
   questEl.querySelectorAll('[data-q]').forEach((li) => li.classList.toggle('is-done', state[li.dataset.q]));
   document.getElementById('quest-leaves').textContent = `${leafCount}/${LEAF_TOTAL}`;
-  document.getElementById('quest-count').textContent = `${doneCount}/6`;
-  document.getElementById('quest-bar').style.width = `${(doneCount / 6) * 100}%`;
+  document.getElementById('quest-count').textContent = `${doneCount}/7`;
+  document.getElementById('quest-bar').style.width = `${(doneCount / 7) * 100}%`;
   questEl.classList.toggle('is-complete', quest.done);
   document.getElementById('quest-reset').hidden = !quest.done;
   document.getElementById('quest-reward').textContent = quest.done
     ? 'Quest complete! Sprout is wearing the Meadow Hero outfit.'
-    : 'Finish all six and Sprout gets brand-new clothes.';
+    : 'Finish all seven and Sprout gets brand-new clothes.';
   return doneCount === Object.keys(state).length;
 }
 
@@ -236,12 +237,78 @@ if (matchMedia('(max-width: 640px)').matches) questEl.open = false;
 renderQuest();
 
 function closeCard() {
+  chat = null;
   if (card.contains(document.activeElement)) document.activeElement.blur();
   card.hidden = true;
   cardBody.replaceChildren();
 }
 
+// Om Badhe's chat: one line per press of Next (or F / Enter), then LinkedIn.
+let founder = {};
+try { founder = JSON.parse(document.getElementById('founder-data').textContent); } catch { /* optional */ }
+let chat = null;
+
+function renderChat() {
+  const lines = founder.dialogue || [];
+  const last = chat.step >= lines.length - 1;
+  cardBody.replaceChildren();
+  card.style.setProperty('--accent', '#2e3a8c');
+  const kicker = document.createElement('p');
+  kicker.className = 'panel__kicker';
+  kicker.textContent = `${founder.name} · ${founder.role}`.toUpperCase();
+  const say = document.createElement('p');
+  say.className = 'chat__line';
+  say.textContent = lines[chat.step] || '';
+  const dots = document.createElement('p');
+  dots.className = 'chat__step';
+  dots.textContent = `${chat.step + 1} / ${lines.length}`;
+  cardBody.append(kicker, say);
+  if (last) {
+    const tags = document.createElement('ul');
+    tags.className = 'tags';
+    [...(founder.education || []), founder.interest].filter(Boolean).forEach((t) => {
+      const li = document.createElement('li');
+      li.textContent = t;
+      tags.append(li);
+    });
+    const link = document.createElement('a');
+    link.className = 'btn';
+    link.href = founder.linkedin;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Connect on LinkedIn →';
+    cardBody.append(tags, link);
+  } else {
+    const next = document.createElement('button');
+    next.className = 'btn btn--small';
+    next.type = 'button';
+    next.textContent = 'Next ▸';
+    next.addEventListener('click', advanceChat);
+    cardBody.append(next);
+  }
+  cardBody.append(dots);
+}
+
+// Returns true while there is still more to say, so F doesn't close the card mid-story.
+function advanceChat() {
+  if (!chat) return false;
+  const lines = founder.dialogue || [];
+  if (chat.step >= lines.length - 1) return false;
+  chat.step += 1;
+  renderChat();
+  return true;
+}
+
+function openChat() {
+  chat = { step: 0 };
+  renderChat();
+  card.hidden = false;
+  world?.greet('om');
+}
+
 function openCard(key) {
+  if (key === 'om') { openChat(); return; }
+  chat = null;
   cardBody.replaceChildren();
   const panel = key === 'contact' ? null : document.querySelector(`#${key} .panel`);
   if (panel) {
@@ -275,15 +342,17 @@ function showPrompt(key) {
     kbd.textContent = 'F';
     prompt.append(kbd);
   }
-  prompt.append(isTouch ? `Tap to visit ${LABELS[key]}` : `Visit ${LABELS[key]}`);
+  const verb = key === 'om' ? 'talk to' : 'visit';
+  prompt.append(isTouch ? `Tap to ${verb} ${LABELS[key]}` : `${verb[0].toUpperCase()}${verb.slice(1)} ${LABELS[key]}`);
   prompt.hidden = false;
 }
 
 // F / Enter / tap on the prompt toggles the description card.
 function interact() {
   if (!exploring) return;
-  if (!card.hidden) closeCard();
-  else if (nearKey) openCard(nearKey);
+  if (!card.hidden) {
+    if (!advanceChat()) closeCard();
+  } else if (nearKey) openCard(nearKey);
 }
 
 function setExploring(on) {

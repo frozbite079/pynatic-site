@@ -176,6 +176,7 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
 
     for (const l of landmarks) {
       l.userData.update?.(t);
+      l.userData.track?.(explorer.character.position, explorer.active, dt);
       const want = hovered === l ? 1.03 : 1;
       l.userData.baseScale += (want - l.userData.baseScale) * (1 - Math.exp(-dt * 8));
       l.scale.setScalar(l.userData.baseScale);
@@ -205,6 +206,7 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
     landmarks,
     explorer,
     quest,
+    greet(key) { landmarks.find((l) => l.userData.key === key)?.userData.wave?.(); },
     setOutfit(on) { explorer.character.userData.setOutfit(on); },
     celebrate() {
       const c = explorer.character;
