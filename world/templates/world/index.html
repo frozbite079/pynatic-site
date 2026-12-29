@@ -1,0 +1,129 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+  <title>Pynatic — Web, AI &amp; Mobile development</title>
+  <meta name="description" content="Pynatic builds web apps, AI products and mobile apps. Explore our services in an interactive 3D meadow.">
+  <link rel="stylesheet" href="{% static 'world/css/style.css' %}">
+  <noscript><meta http-equiv="refresh" content="0; url={% url 'world:classic' %}"></noscript>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "{% static 'world/vendor/three/three.module.js' %}",
+      "three/addons/": "{% static 'world/vendor/three/addons/' %}"
+    }
+  }
+  </script>
+</head>
+<body data-stop="0">
+  <canvas id="world" aria-hidden="true"></canvas>
+
+  <div id="loader" role="status">
+    <div class="loader__leaf"></div>
+    <p>Painting the meadow…</p>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#" data-stop="0"><span aria-hidden="true">❦</span> Pynatic</a>
+    <nav aria-label="Sections">
+      <a href="#web" data-stop="1">Web</a>
+      <a href="#ai" data-stop="2">AI</a>
+      <a href="#mobile" data-stop="3">Mobile</a>
+      <a href="{% url 'world:classic' %}" class="nav__classic" title="Switch to the regular website">Classic site</a>
+      <button type="button" class="nav__music" id="music-btn" aria-pressed="false" title="Relaxing music on/off"><span aria-hidden="true">🎵</span> Music</button>
+      <button type="button" class="nav__explore" id="explore-btn" aria-pressed="false">🧭 Explore as Sprout</button>
+      <a href="#contact" data-stop="4" class="nav__cta">Say hello</a>
+    </nav>
+  </header>
+
+  <ol class="dots" aria-hidden="true">
+    <li data-stop="0"></li><li data-stop="1"></li><li data-stop="2"></li><li data-stop="3"></li><li data-stop="4"></li>
+  </ol>
+
+  <main>
+    <section class="stop stop--hero" id="top" data-stop="0">
+      <div class="hero">
+        <p class="hero__kicker">Web · AI · Mobile</p>
+        <h1>Pynatic</h1>
+        <p class="hero__lead">We grow digital things by hand — in a sunny meadow where every idea gets room to bloom.</p>
+        <div class="hero__actions">
+          <a class="btn" href="#web" data-stop="1">Begin the journey ↓</a>
+          <button class="btn btn--alt" type="button" data-explore>🧭 Take control</button>
+        </div>
+      </div>
+      <p class="hint" aria-hidden="true">scroll · move the mouse · click the landmarks · or take control of Sprout</p>
+    </section>
+
+    {% for s in services %}
+    <section class="stop {% cycle 'stop--right' 'stop--left' %}" id="{{ s.slug }}" data-stop="{{ forloop.counter }}">
+      <article class="panel" style="--accent: {{ s.accent }}">
+        <p class="panel__kicker">0{{ forloop.counter }} / {{ s.slug|upper }}</p>
+        <h2>{{ s.title }}</h2>
+        <p class="panel__tagline">{{ s.tagline }}</p>
+        <p>{{ s.description }}</p>
+        <ul class="tags">
+          {% for t in s.technologies %}<li>{{ t }}</li>{% endfor %}
+        </ul>
+      </article>
+    </section>
+    {% endfor %}
+
+    <section class="stop stop--left" id="contact" data-stop="4">
+      <article class="panel panel--form" style="--accent: #ff8a5c">
+        <p class="panel__kicker">04 / CAMPFIRE</p>
+        <h2>Let’s build something</h2>
+        <p class="panel__tagline">Drop a note in the mailbox — we reply within a day.</p>
+        <form id="contact-form" method="post" action="{% url 'world:contact' %}" novalidate>
+          {% csrf_token %}
+          <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
+          <label>Email <input type="email" name="email" autocomplete="email" required></label>
+          <label>I’m interested in
+            <select name="interest">
+              {% for i in interests %}<option>{{ i }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Message <textarea name="message" rows="4" required maxlength="2000"></textarea></label>
+          <button class="btn" type="submit">Send to the mailbox</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <div id="hud" hidden>
+    <button class="btn btn--small" type="button" id="hud-exit">← Back to the tour</button>
+    <details class="quest" id="quest" open>
+      <summary><span>🍃 Meadow quest</span> <b id="quest-count">0/5</b></summary>
+      <div class="quest__bar"><i id="quest-bar"></i></div>
+      <ul class="quest__list" id="quest-list">
+        <li data-q="web"><span class="tick"></span>Visit the Web cottage</li>
+        <li data-q="ai"><span class="tick"></span>Visit the AI shrine</li>
+        <li data-q="mobile"><span class="tick"></span>Visit the Mobile windmill</li>
+        <li data-q="contact"><span class="tick"></span>Warm up at the campfire</li>
+        <li data-q="leaves"><span class="tick"></span>Collect glowing leaves <b id="quest-leaves">0/12</b></li>
+      </ul>
+      <p class="quest__reward" id="quest-reward">Finish all five and Sprout gets brand-new clothes.</p>
+      <button class="btn btn--small" type="button" id="quest-reset" hidden>Restart quest</button>
+    </details>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <p class="hud__help" id="hud-help">
+      <b>W A S D</b> / arrows move · <b>Shift</b> run · <b>Space</b> jump · <b>drag</b> to look · <b>scroll</b> zoom · <b>H</b> wave
+    </p>
+    <button class="btn hud__prompt" type="button" id="hud-prompt" hidden></button>
+    <div class="touch" id="touch" hidden>
+      <div class="joystick" id="joystick" aria-label="Move"><div class="joystick__knob"></div></div>
+      <button class="touch__btn touch__btn--jump" type="button" id="touch-jump" aria-label="Jump">⤒</button>
+      <button class="touch__btn touch__btn--run" type="button" id="touch-run" aria-label="Run">»</button>
+    </div>
+    <aside class="panel info-card" id="info-card" role="dialog" aria-live="polite" hidden>
+      <button class="info-card__close" type="button" id="info-close" aria-label="Close">×</button>
+      <div id="info-body"></div>
+    </aside>
+  </div>
+
+  <noscript><p class="noscript">This site uses WebGL and JavaScript to draw its 3D meadow. <a href="{% url 'world:classic' %}">Open the regular site</a>.</p></noscript>
+  <script type="module" src="{% static 'world/js/app.js' %}"></script>
+</body>
+</html>

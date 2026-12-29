@@ -1,0 +1,77 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a6b5f'/%3E%3Ctext x='16' y='23' font-size='20' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EP%3C/text%3E%3C/svg%3E">
+  <title>{% block title %}{{ brand }} — Web, AI &amp; Mobile development{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ brand }} builds websites, AI products and mobile apps for teams that want to ship.{% endblock %}">
+  <link rel="stylesheet" href="{% static 'world/css/classic.css' %}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="m10 14-2 1.5 2 1.5m4-3 2 1.5-2 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container bar">
+      <a class="brand" href="{% url 'world:classic' %}" aria-label="{{ brand }} home">
+        <span class="brand__mark" aria-hidden="true">P</span>{{ brand }}
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+        <span class="sr-only">Menu</span><span class="menu-toggle__bars" aria-hidden="true"></span>
+      </button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+        <a href="{% url 'world:classic' %}"{% if active == 'home' %} aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'world:classic_services' %}"{% if active == 'services' %} aria-current="page"{% endif %}>Services</a>
+        <a href="{% url 'world:classic_about' %}"{% if active == 'about' %} aria-current="page"{% endif %}>About</a>
+        <a href="{% url 'world:classic_cases' %}"{% if active == 'cases' %} aria-current="page"{% endif %}>Case Study</a>
+        <a href="{% url 'world:classic_blog' %}"{% if active == 'blog' %} aria-current="page"{% endif %}>Blogs</a>
+        <span class="primary-nav__end">
+          <a class="nav-3d" href="{% url 'world:index' %}">3D world ✦</a>
+          <a class="btn btn--primary btn--sm" href="{% url 'world:classic_contact' %}"{% if active == 'contact' %} aria-current="page"{% endif %}>Contact</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="{% url 'world:classic' %}"><span class="brand__mark" aria-hidden="true">P</span>{{ brand }}</a>
+        <p class="muted">Web, AI and mobile development, built with care.</p>
+      </div>
+      <div>
+        <h3>Services</h3>
+        <ul class="plain">
+          {% for s in all_services %}<li><a href="{% url 'world:classic_service' s.slug %}">{{ s.title }}</a></li>{% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3>Company</h3>
+        <ul class="plain">
+          <li><a href="{% url 'world:classic_about' %}">About</a></li>
+          <li><a href="{% url 'world:classic_cases' %}">Case Study</a></li>
+          <li><a href="{% url 'world:classic_blog' %}">Blogs</a></li>
+          <li><a href="{% url 'world:classic_contact' %}">Contact</a></li>
+          <li><a href="{% url 'world:index' %}">Explore the 3D meadow</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container legal"><span>© <span id="year">2026</span> {{ brand }}. All rights reserved.</span></div>
+  </footer>
+
+  <script src="{% static 'world/js/classic.js' %}" defer></script>
+</body>
+</html>

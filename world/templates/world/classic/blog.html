@@ -1,0 +1,21 @@
+{% extends 'world/classic/base.html' %}
+{% block title %}Blogs — {{ brand }}{% endblock %}
+{% block description %}Short, practical notes on web, AI and mobile development from the {{ brand }} studio.{% endblock %}
+
+{% block content %}
+<section class="page-head" data-parallax="0.25">
+  <div class="container">
+    <p class="eyebrow">Blogs</p>
+    <h1>Notes from the studio</h1>
+    <p class="lead">Short, practical writing on building web, AI and mobile products.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid--2">
+      {% for post in posts %}{% include 'world/classic/_post_card.html' %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

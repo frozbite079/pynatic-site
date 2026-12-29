@@ -1,0 +1,12 @@
+<a class="case tilt" href="{% url 'world:classic_case' c.slug %}" style="--accent: {{ c.accent }}">
+  <span class="case__cover" aria-hidden="true">
+    <span class="case__glyph" data-parallax="0.1"><svg width="64" height="64"><use href="#i-{{ c.icon }}"/></svg></span>
+    <span class="case__year">{{ c.year }}</span>
+  </span>
+  <span class="case__body">
+    <small>{{ c.client }}</small>
+    <h3>{{ c.title }}</h3>
+    <p>{{ c.summary }}</p>
+    <span class="link-arrow">Read the story <svg width="18" height="18"><use href="#i-arrow"/></svg></span>
+  </span>
+</a>

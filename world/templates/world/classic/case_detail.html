@@ -1,0 +1,50 @@
+{% extends 'world/classic/base.html' %}
+{% block title %}{{ case.title }} — Case study — {{ brand }}{% endblock %}
+{% block description %}{{ case.summary }}{% endblock %}
+
+{% block content %}
+<section class="page-head" data-parallax="0.25" style="--accent: {{ case.accent }}">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{% url 'world:classic' %}">Home</a> / <a href="{% url 'world:classic_cases' %}">Case study</a> / <span>{{ case.title }}</span>
+    </nav>
+    <span class="icon-chip icon-chip--lg"><svg width="34" height="34"><use href="#i-{{ case.icon }}"/></svg></span>
+    <p class="eyebrow">{{ case.client }} · {{ case.year }}</p>
+    <h1>{{ case.title }}</h1>
+    <p class="lead">{{ case.summary }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <dl class="metrics" style="--accent: {{ case.accent }}">
+      {% for num, label in case.results %}<div><dt>{{ num }}</dt><dd>{{ label }}</dd></div>{% endfor %}
+    </dl>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container split">
+    <div class="prose">
+      <h2>The challenge</h2>
+      <p>{{ case.challenge }}</p>
+      <h2>What we built</h2>
+      <p>{{ case.solution }}</p>
+    </div>
+    <aside class="card">
+      <h3>Stack</h3>
+      <ul class="chips">{% for t in case.stack %}<li>{{ t }}</li>{% endfor %}</ul>
+      <a class="btn btn--primary btn--block" href="{% url 'world:classic_contact' %}">Build something similar</a>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <header class="section__head"><h2>More case studies</h2></header>
+    <div class="grid grid--2">
+      {% for c in others %}{% include 'world/classic/_case_card.html' %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

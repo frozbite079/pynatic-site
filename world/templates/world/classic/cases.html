@@ -1,0 +1,29 @@
+{% extends 'world/classic/base.html' %}
+{% block title %}Case Study — {{ brand }}{% endblock %}
+{% block description %}Sample projects showing how {{ brand }} builds web, AI and mobile products.{% endblock %}
+
+{% block content %}
+<section class="page-head" data-parallax="0.25">
+  <div class="container">
+    <p class="eyebrow">Case study</p>
+    <h1>Products we have helped bring to life</h1>
+    <p class="lead">A look at how we work across web, AI and mobile. These are sample projects that show our approach.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid grid--3">
+    {% for c in cases %}{% include 'world/classic/_case_card.html' %}{% endfor %}
+  </div>
+</section>
+
+<section class="cta">
+  <span class="band__shape band__shape--1" data-parallax="0.2" aria-hidden="true"></span>
+  <span class="band__shape band__shape--3" data-parallax="-0.25" aria-hidden="true"></span>
+  <div class="container cta__inner">
+    <h2>Your project could be next.</h2>
+    <p>Tell us what you want to build and we will reply within a day.</p>
+    <a class="btn btn--sun" href="{% url 'world:classic_contact' %}">Start a project <svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+{% endblock %}

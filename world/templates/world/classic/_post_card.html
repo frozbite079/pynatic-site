@@ -1,0 +1,6 @@
+<a class="post tilt" href="{% url 'world:classic_post' post.slug %}">
+  <span class="post__meta"><b>{{ post.tag }}</b> · {{ post.date|date:"M j, Y" }} · {{ post.read }} min read</span>
+  <h3>{{ post.title }}</h3>
+  <p>{{ post.excerpt }}</p>
+  <span class="link-arrow">Read <svg width="18" height="18"><use href="#i-arrow"/></svg></span>
+</a>

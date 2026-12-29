@@ -1,0 +1,46 @@
+{% extends 'world/classic/base.html' %}
+{% block title %}{{ service.title }} — {{ brand }}{% endblock %}
+{% block description %}{{ service.tagline }} {{ service.description|truncatechars:120 }}{% endblock %}
+
+{% block content %}
+<section class="page-head" data-parallax="0.25" style="--accent: {{ service.accent }}">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="{% url 'world:classic' %}">Home</a> / <a href="{% url 'world:classic_services' %}">Services</a> / <span>{{ service.title }}</span>
+    </nav>
+    <span class="icon-chip icon-chip--lg"><svg width="34" height="34"><use href="#i-{{ service.icon }}"/></svg></span>
+    <h1>{{ service.title }}</h1>
+    <p class="lead">{{ service.tagline }}</p>
+    <a class="btn btn--primary" href="{% url 'world:classic_contact' %}?interest={{ service.title|urlencode }}">Start a project</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <h2>What we do</h2>
+      <p>{{ service.description }}</p>
+      {% if service.outcome %}<p class="callout">{{ service.outcome }}</p>{% endif %}
+      {% if service.highlights %}
+      <ul class="checks">
+        {% for h in service.highlights %}<li><svg width="22" height="22"><use href="#i-check"/></svg>{{ h }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    <aside class="card">
+      <h3>Technologies</h3>
+      <ul class="chips">{% for t in service.technologies %}<li>{{ t }}</li>{% endfor %}</ul>
+      <a class="btn btn--primary btn--block" href="{% url 'world:classic_contact' %}?interest={{ service.title|urlencode }}">Get a quote</a>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <header class="section__head"><h2>Other services</h2></header>
+    <div class="grid grid--2">
+      {% for s in others %}{% include 'world/classic/_service_card.html' %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

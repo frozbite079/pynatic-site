@@ -1,0 +1,50 @@
+{% extends 'world/classic/base.html' %}
+{% block title %}About — {{ brand }}{% endblock %}
+
+{% block content %}
+<section class="page-head" data-parallax="0.25">
+  <div class="container">
+    <p class="eyebrow">About</p>
+    <h1>A small team that cares about the details</h1>
+    <p class="lead">{{ brand }} brings web, AI and mobile development together so your product feels like one thing, not three.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <h2>Our approach</h2>
+      <p>We keep teams small and senior. You work directly with the people who design and build your product, with a working preview every week and honest estimates up front.</p>
+      <p>We favour boring, reliable technology where it matters and modern tools where they help — Django and React on the web, Python and modern LLM tooling for AI, Flutter and React Native for mobile.</p>
+    </div>
+    <aside class="card">
+      <h3>What you can expect</h3>
+      <ul class="checks">
+        <li><svg width="22" height="22"><use href="#i-check"/></svg>Clear scope and transparent pricing</li>
+        <li><svg width="22" height="22"><use href="#i-check"/></svg>Weekly demos of working software</li>
+        <li><svg width="22" height="22"><use href="#i-check"/></svg>Clean code you fully own</li>
+        <li><svg width="22" height="22"><use href="#i-check"/></svg>Support after launch</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <header class="section__head"><p class="eyebrow">How we work</p><h2>From idea to launch</h2></header>
+    <ol class="steps">
+      {% for title, text in process %}
+      <li><span class="steps__n">{{ forloop.counter }}</span><h3>{{ title }}</h3><p>{{ text }}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container cta__inner">
+    <h2>Want to see it in 3D?</h2>
+    <p>Wander through our meadow and meet Sprout, your guide.</p>
+    <a class="btn btn--light" href="{% url 'world:index' %}">Enter the 3D world <svg width="18" height="18"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+{% endblock %}

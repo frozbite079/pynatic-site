@@ -1,0 +1,50 @@
+{% extends 'world/classic/base.html' %}
+{% block title %}Contact — {{ brand }}{% endblock %}
+
+{% block content %}
+<section class="page-head" data-parallax="0.25">
+  <div class="container">
+    <p class="eyebrow">Contact</p>
+    <h1>Let’s build something</h1>
+    <p class="lead">Tell us a little about your project. We reply within a day.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split split--form">
+    <form class="card form" id="classic-contact" method="post" action="{% url 'world:classic_contact' %}" novalidate>
+      {% csrf_token %}
+      {% if sent %}<p class="notice notice--ok" role="status">Thanks! Your message is on its way — we’ll be in touch soon.</p>{% endif %}
+      {% if form.non_field_errors %}<p class="notice notice--err" role="alert">{{ form.non_field_errors }}</p>{% endif %}
+
+      <div class="field{% if form.name.errors %} has-error{% endif %}">
+        <label for="{{ form.name.id_for_label }}">Name</label>
+        <input id="{{ form.name.id_for_label }}" name="name" value="{{ form.name.value|default_if_none:'' }}" autocomplete="name" maxlength="80" required>
+        {% for e in form.name.errors %}<small class="err">{{ e }}</small>{% endfor %}
+      </div>
+      <div class="field{% if form.email.errors %} has-error{% endif %}">
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        <input id="{{ form.email.id_for_label }}" type="email" name="email" value="{{ form.email.value|default_if_none:'' }}" autocomplete="email" required>
+        {% for e in form.email.errors %}<small class="err">{{ e }}</small>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.interest.id_for_label }}">I’m interested in</label>
+        <select id="{{ form.interest.id_for_label }}" name="interest">
+          {% for i in interests %}<option{% if form.interest.value == i %} selected{% endif %}>{{ i }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field{% if form.message.errors %} has-error{% endif %}">
+        <label for="{{ form.message.id_for_label }}">Message</label>
+        <textarea id="{{ form.message.id_for_label }}" name="message" rows="6" maxlength="2000" required>{{ form.message.value|default_if_none:'' }}</textarea>
+        {% for e in form.message.errors %}<small class="err">{{ e }}</small>{% endfor %}
+      </div>
+      <button class="btn btn--primary" type="submit">Send message</button>
+    </form>
+
+    <aside>
+      <h2>Quick answers</h2>
+      {% include 'world/classic/_faq.html' %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
