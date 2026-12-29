@@ -20,7 +20,9 @@ http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move t
   On phones a joystick and jump/run buttons appear.
 - **Music:** a relaxing, generated-live ambient soundtrack (WebAudio, no audio files) starts on your first click/key press;
   the 🎵 Music button in the header mutes or resumes it and remembers your choice.
-- **Meadow quest:** while exploring, a checklist appears. Visit the Web cottage, AI shrine, Mobile windmill and campfire (F)
+- **Blog pavilion:** the 3D tour has a Blog stop (an open-air reading pavilion with a lectern and floating pages) that lists the latest
+  posts from `world/content.py` and links to the full blog.
+- **Meadow quest:** while exploring, a checklist appears. Visit the Web cottage, AI shrine, Mobile windmill, Blog pavilion and campfire (F)
   and collect all 12 glowing leaves. Finishing it gives Sprout a new "Meadow Hero" outfit (no discounts or codes involved).
   Progress is kept in the browser's localStorage and can be restarted from the quest panel.
 - **Regular website:** `/` (landing page; `/classic/` redirects to it) is a modern multi-page site (Home, Services, About, Case Study, Blogs, Contact)

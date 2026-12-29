@@ -466,3 +466,38 @@ export function balloonTexture() {
   }
   return toTexture(c);
 }
+
+// Cream book page with a painted heading and scribbled text lines.
+export function bookPageTexture(variant = 0) {
+  const w = 256;
+  const h = 340;
+  const c = makeCanvas(w, h);
+  const g = c.getContext('2d');
+  const rnd = mulberry(500 + variant * 17);
+  g.fillStyle = ['#fff6dd', '#fdeccb', '#f6f0d8'][variant % 3];
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) {
+    g.fillStyle = `rgba(150,110,60,${0.02 + rnd() * 0.04})`;
+    g.fillRect(rnd() * w, rnd() * h, 30 + rnd() * 60, 2 + rnd() * 5);
+  }
+  g.fillStyle = '#5a381f';
+  g.font = `700 30px ${HAND_FONT}`;
+  g.fillText(['Notes', 'Ideas', 'Field log', 'Recipes'][variant % 4], 26, 56);
+  g.fillStyle = '#e0584f';
+  g.fillRect(26, 66, 90, 5);
+  g.strokeStyle = 'rgba(90,56,31,0.55)';
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  for (let y = 100; y < h - 30; y += 22) {
+    const len = 120 + rnd() * 90;
+    g.beginPath();
+    g.moveTo(26, y);
+    for (let x = 26; x < 26 + len; x += 12) g.lineTo(x, y + (rnd() - 0.5) * 4);
+    g.stroke();
+  }
+  g.fillStyle = 'rgba(95,174,58,0.8)';
+  g.beginPath();
+  g.ellipse(w - 56, h - 64, 18, 28, 0.6, 0, Math.PI * 2);
+  g.fill();
+  return toTexture(c, { wrap: false });
+}

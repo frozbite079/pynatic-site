@@ -14,7 +14,7 @@ from .models import Service
 def index(request):
     services = [s.as_dict() for s in Service.objects.all()]
     interests = [s['title'] for s in services] + ['Something else']
-    return render(request, 'world/index.html', {'services': services, 'interests': interests})
+    return render(request, 'world/index.html', {'services': services, 'interests': interests, 'posts': content.POSTS[:3]})
 
 
 @require_POST

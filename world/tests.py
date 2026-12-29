@@ -12,6 +12,14 @@ class WorldTests(TestCase):
             self.assertContains(res, title)
         self.assertContains(res, 'three.module.js')
 
+    def test_3d_page_has_blog_stop_with_posts(self):
+        from .content import POSTS
+        res = self.client.get(reverse('world:index'))
+        self.assertContains(res, 'id="blog"')
+        self.assertContains(res, 'data-q="blog"')
+        self.assertContains(res, reverse('world:classic_post', args=[POSTS[0]['slug']]))
+        self.assertContains(res, 'id="contact" data-stop="5"')
+
     def test_3d_page_has_quest_panel(self):
         res = self.client.get(reverse('world:index'))
         for marker in ('id="quest"', 'id="quest-list"', 'data-q="leaves"', 'id="quest-reset"', 'id="music-btn"'):

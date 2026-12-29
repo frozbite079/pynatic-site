@@ -10,6 +10,8 @@ import { createQuest } from './quest.js';
 const params = new URLSearchParams(location.search);
 const isSmall = matchMedia('(max-width: 800px)').matches;
 const snap = params.has('snap'); // no camera smoothing; used for deterministic screenshots
+const shadowsOn = params.get('shadows') !== '0';
+const dofOn = params.get('dof') !== '0';
 const quality = params.get('q') || (isSmall ? 'low' : 'high');
 
 export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
@@ -17,7 +19,7 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
   const pixelRatio = Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1.25 : 1.6);
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(innerWidth, innerHeight, false);
-  renderer.shadowMap.enabled = quality !== 'low';
+  renderer.shadowMap.enabled = shadowsOn;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -27,8 +29,8 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
   const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.3, 1600);
 
   const sun = new THREE.DirectionalLight('#fff0cf', 2.6);
-  sun.castShadow = quality !== 'low';
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = shadowsOn;
+  sun.shadow.mapSize.setScalar(quality === 'low' ? 1024 : 2048);
   const sc = sun.shadow.camera;
   sc.left = sc.bottom = -46;
   sc.right = sc.top = 46;
@@ -51,12 +53,13 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
   const quest = createQuest({ explorer });
   scene.add(quest.group);
   let blend = 0;
+  let focusDist = 30;
   const exploreView = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
 
   const motes = createMotes(quality === 'low' ? 250 : 700, { x: [-60, 60], z: [-150, 60] });
   scene.add(motes);
 
-  const post = createComposer(renderer, scene, camera, { bloom: true });
+  const post = createComposer(renderer, scene, camera, { bloom: true, dof: dofOn, dofTaps: quality === 'low' ? 10 : 18 });
 
   // --- camera journey ------------------------------------------------------
   const posCurve = new THREE.CatmullRomCurve3(STOPS.map((s) => new THREE.Vector3(...s.pos)), false, 'catmullrom', 0.5);
@@ -177,6 +180,13 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
       l.userData.baseScale += (want - l.userData.baseScale) * (1 - Math.exp(-dt * 8));
       l.scale.setScalar(l.userData.baseScale);
     }
+
+    // Focus on what the viewer is looking at: the character while exploring, the tour target otherwise.
+    const wantFocus = explorer.active || blend > 0.5
+      ? camera.position.distanceTo(explorer.character.position)
+      : camera.position.distanceTo(look);
+    focusDist += (THREE.MathUtils.clamp(wantFocus, 6, 120) - focusDist) * (1 - Math.exp(-dt * 4));
+    post.setFocus(focusDist, 8 + focusDist * 0.6, explorer.active ? 0.022 : 0.016);
 
     post.render(dt, t);
     if (first) {

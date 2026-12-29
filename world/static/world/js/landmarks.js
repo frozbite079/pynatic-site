@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { LANDMARK_POS, STOPS, heightAt, mulberry } from './layout.js';
 import { part, toon } from './common.js';
 import {
-  balloonTexture, browserTexture, phoneScreenTexture, plasterTexture, roofTexture,
+  balloonTexture, bookPageTexture, browserTexture, phoneScreenTexture, plasterTexture, roofTexture,
   runeTexture, stoneTexture, textPlate, woodTexture,
 } from './textures.js';
 
@@ -485,6 +485,105 @@ function buildContact() {
   return g;
 }
 
+
+// ---------------------------------------------------------------------------
+// Blog: an open-air reading pavilion with a big book on a lectern, floating pages and stacked books.
+function buildBlog() {
+  const g = new THREE.Group();
+  const wood = toon({ map: woodTexture() });
+  const stone = toon({ map: stoneTexture() });
+
+  const base = part(new THREE.CylinderGeometry(4.3, 4.6, 0.5, 6), stone, { outline: 0.06 });
+  base.position.y = 0.25;
+  g.add(base);
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const post = part(new THREE.CylinderGeometry(0.16, 0.2, 4.2, 8), wood, { outline: 0.04 });
+    post.position.set(Math.cos(a) * 3.4, 2.6, Math.sin(a) * 3.4);
+    g.add(post);
+  }
+  const ring = part(new THREE.TorusGeometry(3.4, 0.12, 6, 6), wood, { outline: 0.03 });
+  ring.rotation.set(Math.PI / 2, 0, 0);
+  ring.position.y = 4.55;
+  g.add(ring);
+  const roofTex = roofTexture('#2f8f83');
+  roofTex.repeat.set(3, 2);
+  const roof = part(new THREE.ConeGeometry(4.9, 2.4, 6), toon({ map: roofTex }), { outline: 0.08 });
+  roof.position.y = 5.9;
+  g.add(roof);
+  const finial = part(new THREE.SphereGeometry(0.22, 10, 8), toon({ color: '#ffd34d' }), { outline: 0.03 });
+  finial.position.y = 7.25;
+  g.add(finial);
+
+  // Lectern with an open book.
+  const stand = part(new THREE.CylinderGeometry(0.2, 0.34, 1.5, 8), wood, { outline: 0.04 });
+  stand.position.y = 1.25;
+  const desk = new THREE.Group();
+  desk.position.set(0, 2.15, 0);
+  desk.rotation.x = -0.45;
+  const deskBoard = part(new THREE.BoxGeometry(2.3, 0.14, 1.5), wood, { outline: 0.03 });
+  desk.add(deskBoard);
+  const pageL = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.3), toon({ map: bookPageTexture(0), side: THREE.DoubleSide }));
+  const pageR = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.3), toon({ map: bookPageTexture(1), side: THREE.DoubleSide }));
+  pageL.rotation.x = pageR.rotation.x = -Math.PI / 2;
+  pageL.position.set(-0.52, 0.11, 0);
+  pageR.position.set(0.52, 0.11, 0);
+  pageL.rotation.z = 0.05;
+  pageR.rotation.z = -0.05;
+  const cover = part(new THREE.BoxGeometry(2.3, 0.07, 1.45), toon({ color: '#b2483f' }), { outline: 0.02 });
+  cover.position.y = 0.1;
+  desk.add(cover, pageL, pageR);
+  pageL.position.y = pageR.position.y = 0.16;
+  g.add(stand, desk);
+
+  // Stack of books near the entrance.
+  [['#4673b3', 1.1, 0.26], ['#e0a93a', 0.95, 0.22], ['#7b5ea7', 1.0, 0.24], ['#5fae3a', 0.8, 0.2]].forEach(([color, w, h], i, arr) => {
+    const y = 0.5 + arr.slice(0, i).reduce((s, b) => s + b[2], 0) + h / 2;
+    const book = part(new THREE.BoxGeometry(w, h, 0.75), toon({ color }), { outline: 0.02 });
+    book.position.set(-2.1 + (i % 2) * 0.08, y, 2.6);
+    book.rotation.y = 0.2 + i * 0.18;
+    g.add(book);
+  });
+
+  // Floating pages that drift around the lectern.
+  const pages = [];
+  for (let i = 0; i < 6; i++) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.82), toon({ map: bookPageTexture(i + 1), side: THREE.DoubleSide }));
+    p.userData = { a: (i / 6) * Math.PI * 2, r: 2.0 + (i % 2) * 0.5, y: 2.9 + (i % 3) * 0.45, s: 0.35 + (i % 3) * 0.08 };
+    pages.push(p);
+    g.add(p);
+  }
+
+  // Hanging lantern for the evening glow.
+  const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), glow(2.4, 1.9, 0.8));
+  lantern.position.set(0, 4.7, 0);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 4), new THREE.MeshBasicMaterial({ color: '#5a381f' }));
+  cord.position.set(0, 5.2, 0);
+  g.add(lantern, cord);
+
+  const sign = signpost('BLOG', { color: '#2f8f83' });
+  sign.position.set(-3.8, 0, 4.4);
+  sign.rotation.y = 0.25;
+  g.add(sign);
+  [[3.4, 3.6, 0.8], [-4.6, 1.2, 0.6]].forEach(([x, z, r]) => {
+    const b = bush('#6fbf3f', r);
+    b.position.set(x, r * 0.5, z);
+    g.add(b);
+  });
+
+  g.userData.update = (t) => {
+    pages.forEach((p) => {
+      const { a, r, y, s } = p.userData;
+      const ang = a + t * s;
+      p.position.set(Math.cos(ang) * r, y + Math.sin(t * 1.4 + a * 3) * 0.2, Math.sin(ang) * r);
+      p.rotation.set(Math.sin(t + a) * 0.25, -ang + Math.PI / 2, Math.cos(t * 0.8 + a) * 0.3);
+    });
+    lantern.scale.setScalar(1 + Math.sin(t * 3) * 0.06);
+  };
+  return g;
+}
+
 // Walk-blocking circles in each landmark's local space (x right, z toward the camera): [x, z, radius].
 const AI_STONES = Array.from({ length: 6 }, (_, i) => {
   const a = (i / 6) * Math.PI * 2 + 0.3;
@@ -494,6 +593,7 @@ const COLLIDERS = {
   web: [[-1.8, 0, 3.4], [1.8, 0, 3.4], [-3.5, -1.6, 1.8]],
   ai: AI_STONES,
   mobile: [[0, 0, 3.3]],
+  blog: [...Array.from({ length: 6 }, (_, i) => [Math.cos((i / 6) * Math.PI * 2) * 3.4, Math.sin((i / 6) * Math.PI * 2) * 3.4, 0.4]), [0, 0, 1.1], [-2.1, 2.6, 0.6], [-3.8, 4.4, 0.4]],
   contact: [[-3.8, -1.2, 2.3], [1.2, 2.2, 1.3], [4.6, 4.2, 0.6], [-0.8, 5.6, 0.4]],
 };
 // Raised, walkable discs: the AI shrine's rune platform.
@@ -504,7 +604,8 @@ export function createLandmarks() {
     ['web', buildWeb, 1],
     ['ai', buildAI, 2],
     ['mobile', buildMobile, 3],
-    ['contact', buildContact, 4],
+    ['blog', buildBlog, 4],
+    ['contact', buildContact, 5],
   ];
   return defs.map(([key, build, stop]) => {
     const group = build();

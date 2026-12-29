@@ -137,6 +137,11 @@ main { position: relative; z-index: 1; }
 .panel__tagline { font-style: italic; margin: 0.4rem 0 0.8rem; }
 .panel p { margin: 0 0 0.8rem; }
 
+.posts { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.55rem; }
+.posts a { display: block; padding: 0.55rem 0.8rem; border: 2px solid var(--ink); border-radius: 12px; background: rgba(255, 255, 255, 0.55); color: var(--ink); text-decoration: none; }
+.posts a:hover { background: #fff; }
+.posts b { display: block; }
+.posts span { font-size: 0.85rem; opacity: 0.75; }
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 1rem 0 0; }
 .tags li {
   font-family: var(--hand);

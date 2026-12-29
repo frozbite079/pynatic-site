@@ -10,6 +10,7 @@ export const LANDMARK_POS = {
   web: new THREE.Vector3(-12, 0, -2),
   ai: new THREE.Vector3(13, 0, -52),
   mobile: new THREE.Vector3(-14, 0, -93),
+  blog: new THREE.Vector3(16, 0, -110),
   contact: new THREE.Vector3(7, 0, -128),
 };
 
@@ -27,7 +28,8 @@ export const STOPS = [
   stop('web', [3, 4.8, 11], [-12, 5, -2], 24),
   stop('ai', [2, 6, -35], [13, 6, -52], -24),
   stop('mobile', [1, 6, -77], [-14, 6.5, -93], 24),
-  stop('contact', [3, 4.6, -112], [7, 4, -128], -24),
+  stop('blog', [1, 6.4, -90], [16, 4.4, -110], -25),
+  stop('contact', [3, 4.6, -112], [7, 4, -128], 24),
 ];
 
 export const WORLD = { xMin: -140, xMax: 140, zMin: -190, zMax: 90 };

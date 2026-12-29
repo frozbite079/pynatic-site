@@ -64,7 +64,7 @@ const prompt = document.getElementById('hud-prompt');
 const card = document.getElementById('info-card');
 const cardBody = document.getElementById('info-body');
 const isTouch = matchMedia('(pointer: coarse)').matches;
-const LABELS = { web: 'the Web cottage', ai: 'the AI shrine', mobile: 'the Mobile windmill', contact: 'the campfire' };
+const LABELS = { web: 'the Web cottage', ai: 'the AI shrine', mobile: 'the Mobile windmill', blog: 'the Blog pavilion', contact: 'the campfire' };
 let world = null;
 let exploring = false;
 let savedScroll = 0;
@@ -170,20 +170,21 @@ function renderQuest() {
     web: quest.visited.includes('web'),
     ai: quest.visited.includes('ai'),
     mobile: quest.visited.includes('mobile'),
+    blog: quest.visited.includes('blog'),
     contact: quest.visited.includes('contact'),
     leaves: leafCount >= LEAF_TOTAL,
   };
   const doneCount = Object.values(state).filter(Boolean).length;
   questEl.querySelectorAll('[data-q]').forEach((li) => li.classList.toggle('is-done', state[li.dataset.q]));
   document.getElementById('quest-leaves').textContent = `${leafCount}/${LEAF_TOTAL}`;
-  document.getElementById('quest-count').textContent = `${doneCount}/5`;
-  document.getElementById('quest-bar').style.width = `${(doneCount / 5) * 100}%`;
+  document.getElementById('quest-count').textContent = `${doneCount}/6`;
+  document.getElementById('quest-bar').style.width = `${(doneCount / 6) * 100}%`;
   questEl.classList.toggle('is-complete', quest.done);
   document.getElementById('quest-reset').hidden = !quest.done;
   document.getElementById('quest-reward').textContent = quest.done
     ? 'Quest complete! Sprout is wearing the Meadow Hero outfit.'
-    : 'Finish all five and Sprout gets brand-new clothes.';
-  return doneCount === 5;
+    : 'Finish all six and Sprout gets brand-new clothes.';
+  return doneCount === Object.keys(state).length;
 }
 
 function checkQuest(announce) {
@@ -247,13 +248,13 @@ function openCard(key) {
     cardBody.append(...[...panel.children].map((n) => n.cloneNode(true)));
     card.style.setProperty('--accent', panel.style.getPropertyValue('--accent'));
   } else {
-    cardBody.innerHTML = '<p class="panel__kicker">04 / CAMPFIRE</p><h2>Let’s build something</h2>' +
+    cardBody.innerHTML = '<p class="panel__kicker">05 / CAMPFIRE</p><h2>Let’s build something</h2>' +
       '<p class="panel__tagline">Drop a note in the mailbox — we reply within a day.</p>';
     const open = document.createElement('button');
     open.className = 'btn';
     open.type = 'button';
     open.textContent = 'Open the contact form';
-    open.addEventListener('click', () => goTo(4));
+    open.addEventListener('click', () => goTo(5));
     cardBody.append(open);
   }
   card.hidden = false;
