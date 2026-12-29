@@ -16,7 +16,7 @@ Open http://127.0.0.1:8000/ for the regular site (it always opens first). The 3D
 http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move the mouse for parallax, click landmarks to jump to them.
 
 - **Play as Sprout:** click "Explore as Sprout" (or "Take control") to walk around the meadow. WASD/arrows move,
-  Shift runs, Space jumps, drag to look, wheel zooms, H waves, F visits a landmark (Esc goes back to the tour).
+  Shift runs, Space jumps, drag to look, wheel zooms, H waves, F visits a landmark (press F again to close it) (Esc goes back to the tour).
   On phones a joystick and jump/run buttons appear.
 - **Music:** a relaxing, generated-live ambient soundtrack (WebAudio, no audio files) starts on your first click/key press;
   the 🎵 Music button in the header mutes or resumes it and remembers your choice.

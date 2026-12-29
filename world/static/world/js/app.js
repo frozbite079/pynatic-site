@@ -235,6 +235,7 @@ if (matchMedia('(max-width: 640px)').matches) questEl.open = false;
 renderQuest();
 
 function closeCard() {
+  if (card.contains(document.activeElement)) document.activeElement.blur();
   card.hidden = true;
   cardBody.replaceChildren();
 }
@@ -277,8 +278,11 @@ function showPrompt(key) {
   prompt.hidden = false;
 }
 
+// F / Enter / tap on the prompt toggles the description card.
 function interact() {
-  if (exploring && nearKey) openCard(nearKey);
+  if (!exploring) return;
+  if (!card.hidden) closeCard();
+  else if (nearKey) openCard(nearKey);
 }
 
 function setExploring(on) {
@@ -308,7 +312,7 @@ addEventListener('keydown', (e) => {
     if (!card.hidden) closeCard();
     else setExploring(false);
   } else if (e.key.toLowerCase() === 'f' || e.key === 'Enter') {
-    if (e.target?.tagName !== 'BUTTON') interact();
+    if (!e.repeat && e.target?.tagName !== 'BUTTON') interact();
   }
 });
 
