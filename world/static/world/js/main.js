@@ -13,11 +13,18 @@ const snap = params.has('snap'); // no camera smoothing; used for deterministic 
 const shadowsOn = params.get('shadows') !== '0';
 const dofOn = params.get('dof') !== '0';
 const quality = params.get('q') || (isSmall ? 'low' : 'high');
+const governorOn = !snap && params.get('perf') !== '0';
+const showFps = params.has('fps');
+const PERF_KEY = 'pynatic-perf';
+// Quality steps the governor takes when the frame rate stays low (each step keeps the previous ones).
+const MAX_TIER = 4; // 1 lower resolution, 2 no depth of field, 3 no bloom, 4 no shadows
 
 export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1.25 : 1.6);
+  const basePixelRatio = Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1.25 : 1.6);
+  let pixelRatio = basePixelRatio;
   renderer.setPixelRatio(pixelRatio);
+  renderer.info.autoReset = false; // counted per frame below, across every post-processing pass
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.shadowMap.enabled = shadowsOn;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -59,7 +66,9 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
   const motes = createMotes(quality === 'low' ? 250 : 700, { x: [-60, 60], z: [-150, 60] });
   scene.add(motes);
 
-  const post = createComposer(renderer, scene, camera, { bloom: true, dof: dofOn, dofTaps: quality === 'low' ? 10 : 18 });
+  const post = createComposer(renderer, scene, camera, {
+    bloom: true, dof: dofOn, dofTaps: quality === 'low' ? 8 : 14, samples: quality === 'low' ? 2 : 4,
+  });
 
   // --- camera journey ------------------------------------------------------
   const posCurve = new THREE.CatmullRomCurve3(STOPS.map((s) => new THREE.Vector3(...s.pos)), false, 'catmullrom', 0.5);
@@ -106,13 +115,18 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
     while (o && o.userData.landmarkIndex === undefined) o = o.parent;
     return o || null;
   }
-  addEventListener('pointermove', (e) => {
-    const l = pick(e);
+  // Hover picking runs at most once per frame instead of on every pointer event.
+  let pendingMove = null;
+  addEventListener('pointermove', (e) => { pendingMove = e; });
+  function updateHover() {
+    if (!pendingMove) return;
+    const l = pick(pendingMove);
+    pendingMove = null;
     if (l !== hovered) {
       hovered = l;
       onHover?.(l?.userData.key ?? null);
     }
-  });
+  }
   canvas.addEventListener('click', (e) => {
     const l = pick(e);
     if (l) onPick?.(l.userData.landmarkIndex);
@@ -125,12 +139,68 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
   });
   post.resize(innerWidth, innerHeight, pixelRatio);
 
+  // --- adaptive quality ------------------------------------------------------
+  let tier = 0;
+  function applyTier(next) {
+    tier = Math.min(next, MAX_TIER);
+    const ratio = tier >= 1 ? Math.max(0.75, basePixelRatio * 0.75) : basePixelRatio;
+    if (ratio !== pixelRatio) {
+      pixelRatio = ratio;
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(innerWidth, innerHeight, false);
+      post.resize(innerWidth, innerHeight, pixelRatio);
+    }
+    if (tier >= 2) post.setDofEnabled(false);
+    if (tier >= 3) post.setBloomEnabled(false);
+    if (tier >= 4) sun.castShadow = false;
+  }
+  try { applyTier(governorOn ? Number(localStorage.getItem(PERF_KEY)) || 0 : 0); } catch { /* storage optional */ }
+
+  let frames = 0;
+  let windowStart = performance.now();
+  let slowWindows = 0;
+  let cooldownUntil = performance.now() + 4000; // let shaders compile and textures upload first
+  let fps = 0;
+  const fpsEl = showFps ? document.createElement('div') : null;
+  if (fpsEl) {
+    fpsEl.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;font:12px monospace;color:#fff;background:#0008;padding:4px 8px;border-radius:6px;pointer-events:none';
+    document.body.append(fpsEl);
+  }
+  document.addEventListener('visibilitychange', () => {
+    windowStart = performance.now();
+    frames = 0;
+    slowWindows = 0;
+    cooldownUntil = performance.now() + 2000;
+  });
+  function trackPerformance(now) {
+    frames++;
+    const elapsed = now - windowStart;
+    if (elapsed < 1000) return;
+    fps = (frames * 1000) / elapsed;
+    frames = 0;
+    windowStart = now;
+    if (fpsEl) {
+      const r = renderer.info.render;
+      fpsEl.textContent = `${fps.toFixed(0)} fps · ${r.calls} draws · ${(r.triangles / 1000).toFixed(0)}k tris · tier ${tier}`;
+    }
+    if (!governorOn || now < cooldownUntil || tier >= MAX_TIER) return;
+    slowWindows = fps < 40 ? slowWindows + 1 : 0;
+    if (slowWindows >= 2) {
+      slowWindows = 0;
+      cooldownUntil = now + 3000;
+      applyTier(tier + 1);
+      try { localStorage.setItem(PERF_KEY, String(tier)); } catch { /* storage optional */ }
+    }
+  }
+
   // --- loop ------------------------------------------------------------------
   const clock = new THREE.Clock();
   let first = true;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const focusPoint = new THREE.Vector3();
 
-  function frame() {
+  function frame(now) {
+    updateHover();
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
     windUniforms.uTime.value = t;
@@ -168,10 +238,10 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
     camera.lookAt(look);
 
     sky.position.copy(camera.position);
-    const focus = look.clone().sub(p).setY(0).normalize().multiplyScalar(22).add(p);
-    focus.y = 0;
-    sun.target.position.copy(focus);
-    sun.position.copy(focus).addScaledVector(SUN_DIR, 110);
+    focusPoint.subVectors(look, p).setY(0).normalize().multiplyScalar(22).add(p);
+    focusPoint.y = 0;
+    sun.target.position.copy(focusPoint);
+    sun.position.copy(focusPoint).addScaledVector(SUN_DIR, 110);
     sun.target.updateMatrixWorld();
 
     for (const l of landmarks) {
@@ -189,7 +259,9 @@ export function startWorld(canvas, { onReady, onHover, onPick, onNear }) {
     focusDist += (THREE.MathUtils.clamp(wantFocus, 6, 120) - focusDist) * (1 - Math.exp(-dt * 4));
     post.setFocus(focusDist, 8 + focusDist * 0.6, explorer.active ? 0.022 : 0.016);
 
+    renderer.info.reset();
     post.render(dt, t);
+    trackPerformance(now);
     if (first) {
       first = false;
       onReady?.();

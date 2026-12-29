@@ -6,17 +6,25 @@
 <section class="page-head" data-parallax="0.25">
   <div class="container narrow">
     <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="{% url 'world:classic' %}">Home</a> / <a href="{% url 'world:classic_blog' %}">Blogs</a> / <span>{{ post.tag }}</span>
+      <a href="{% url 'world:classic' %}">Home</a> / <a href="{% url 'world:classic_blog' %}">Blogs</a> / <span>{{ post.tag|default:post.title }}</span>
     </nav>
-    <p class="eyebrow">{{ post.tag }} · {{ post.date|date:"F j, Y" }} · {{ post.read }} min read</p>
+    <p class="eyebrow">{% if post.tag %}{{ post.tag }} · {% endif %}{{ post.date|date:"F j, Y" }} · {{ post.read }} min read</p>
     <h1>{{ post.title }}</h1>
     <p class="lead">{{ post.excerpt }}</p>
   </div>
 </section>
 
+{% if post.cover %}
+<div class="container narrow">
+  <img class="cover" src="{{ post.cover }}" alt="{{ post.title }}">
+</div>
+{% endif %}
+
 <article class="section section--tight">
   <div class="container narrow prose">
-    {% for para in post.body %}<p>{{ para }}</p>{% endfor %}
+    {% if not post.published %}<p class="draft-note">Draft preview: only staff can see this page.</p>{% endif %}
+    {% for b in post.blocks %}{% if b.kind == 'h' %}<h2>{{ b.text }}</h2>{% else %}<p>{{ b.text }}</p>{% endif %}{% endfor %}
+    {% include 'world/classic/_gallery.html' with images=post.images %}
   </div>
 </article>
 

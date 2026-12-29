@@ -15,8 +15,15 @@
   </div>
 </section>
 
+{% if case.cover %}
+<div class="container">
+  <img class="cover" src="{{ case.cover }}" alt="{{ case.title }}">
+</div>
+{% endif %}
+
 <section class="section">
   <div class="container">
+    {% if not case.published %}<p class="draft-note">Draft preview: only staff can see this page.</p>{% endif %}
     <dl class="metrics" style="--accent: {{ case.accent }}">
       {% for num, label in case.results %}<div><dt>{{ num }}</dt><dd>{{ label }}</dd></div>{% endfor %}
     </dl>
@@ -27,9 +34,9 @@
   <div class="container split">
     <div class="prose">
       <h2>The challenge</h2>
-      <p>{{ case.challenge }}</p>
+      {{ case.challenge|linebreaks }}
       <h2>What we built</h2>
-      <p>{{ case.solution }}</p>
+      {{ case.solution|linebreaks }}
     </div>
     <aside class="card">
       <h3>Stack</h3>
@@ -38,6 +45,15 @@
     </aside>
   </div>
 </section>
+
+{% if case.images %}
+<section class="section section--tight">
+  <div class="container">
+    <header class="section__head"><h2>Screens</h2></header>
+    {% include 'world/classic/_gallery.html' with images=case.images %}
+  </div>
+</section>
+{% endif %}
 
 <section class="section section--alt">
   <div class="container">

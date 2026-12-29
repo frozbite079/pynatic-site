@@ -72,7 +72,7 @@ toggle?.addEventListener('click', () => {
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
-const targets = document.querySelectorAll('.card, .row-card, .steps li, .section__head, .process li, .tile, .case, .post, .metrics div');
+const targets = document.querySelectorAll('.card, .row-card, .steps li, .section__head, .process li, .tile, .case, .post, .metrics div, .founder, .about-me__side');
 targets.forEach((el) => el.classList.add('reveal'));
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {

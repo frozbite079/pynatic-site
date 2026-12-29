@@ -1,20 +1,29 @@
-import datetime
-
-from django.http import Http404, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import content
 from .forms import ContactForm
-from .models import Service
+from .models import BlogPost, CaseStudy, Service
+
+
+def _posts(request=None):
+    qs = BlogPost.objects.prefetch_related('images')
+    return qs if request is not None and request.user.is_staff else qs.filter(published=True)
+
+
+def _cases(request=None):
+    qs = CaseStudy.objects.prefetch_related('images')
+    return qs if request is not None and request.user.is_staff else qs.filter(published=True)
 
 
 @require_GET
 def index(request):
     services = [s.as_dict() for s in Service.objects.all()]
     interests = [s['title'] for s in services] + ['Something else']
-    return render(request, 'world/index.html', {'services': services, 'interests': interests, 'posts': content.POSTS[:3], 'founder': content.FOUNDER})
+    posts = [p.as_dict() for p in _posts()[:3]]
+    return render(request, 'world/index.html', {'services': services, 'interests': interests, 'posts': posts, 'founder': content.FOUNDER})
 
 
 @require_POST
@@ -48,7 +57,7 @@ def _classic_ctx(**extra):
 def classic_home(request):
     return render(request, 'world/classic/home.html', _classic_ctx(
         process=content.PROCESS, faq=content.FAQ, active='home', quote=content.QUOTE,
-        cases=content.CASES, posts=[_post_ctx(p) for p in content.POSTS],
+        cases=[c.as_dict() for c in _cases()[:3]], posts=[p.as_dict() for p in _posts()[:3]],
     ))
 
 
@@ -71,38 +80,32 @@ def classic_about(request):
     return render(request, 'world/classic/about.html', _classic_ctx(process=content.PROCESS, active='about'))
 
 
-def _post_ctx(post):
-    return {**post, 'date': datetime.date.fromisoformat(post['date'])}
-
-
 @require_GET
 def classic_cases(request):
-    return render(request, 'world/classic/cases.html', _classic_ctx(cases=content.CASES, active='cases'))
+    return render(request, 'world/classic/cases.html', _classic_ctx(
+        cases=[c.as_dict() for c in _cases(request)], active='cases',
+    ))
 
 
 @require_GET
 def classic_case(request, slug):
-    case = next((c for c in content.CASES if c['slug'] == slug), None)
-    if case is None:
-        raise Http404
-    others = [c for c in content.CASES if c['slug'] != slug]
-    return render(request, 'world/classic/case_detail.html', _classic_ctx(case=case, others=others, active='cases'))
+    case = get_object_or_404(_cases(request), slug=slug)
+    others = [c.as_dict() for c in _cases().exclude(pk=case.pk)[:2]]
+    return render(request, 'world/classic/case_detail.html', _classic_ctx(case=case.as_dict(), others=others, active='cases'))
 
 
 @require_GET
 def classic_blog(request):
     return render(request, 'world/classic/blog.html', _classic_ctx(
-        posts=[_post_ctx(p) for p in content.POSTS], active='blog',
+        posts=[p.as_dict() for p in _posts(request)], active='blog',
     ))
 
 
 @require_GET
 def classic_post(request, slug):
-    post = next((p for p in content.POSTS if p['slug'] == slug), None)
-    if post is None:
-        raise Http404
-    more = [_post_ctx(p) for p in content.POSTS if p['slug'] != slug][:2]
-    return render(request, 'world/classic/post.html', _classic_ctx(post=_post_ctx(post), more=more, active='blog'))
+    post = get_object_or_404(_posts(request), slug=slug)
+    more = [p.as_dict() for p in _posts().exclude(pk=post.pk)[:2]]
+    return render(request, 'world/classic/post.html', _classic_ctx(post=post.as_dict(), more=more, active='blog'))
 
 
 @require_http_methods(['GET', 'POST'])

@@ -1,6 +1,6 @@
 <a class="case tilt" href="{% url 'world:classic_case' c.slug %}" style="--accent: {{ c.accent }}">
   <span class="case__cover" aria-hidden="true">
-    <span class="case__glyph" data-parallax="0.1"><svg width="64" height="64"><use href="#i-{{ c.icon }}"/></svg></span>
+    {% if c.cover %}<img class="case__img" src="{{ c.cover }}" alt="" loading="lazy">{% else %}<span class="case__glyph" data-parallax="0.1"><svg width="64" height="64"><use href="#i-{{ c.icon }}"/></svg></span>{% endif %}
     <span class="case__year">{{ c.year }}</span>
   </span>
   <span class="case__body">

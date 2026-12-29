@@ -1,0 +1,10 @@
+{% if images %}
+<div class="gallery">
+  {% for img in images %}
+  <figure>
+    <a href="{{ img.url }}" target="_blank" rel="noopener"><img src="{{ img.url }}" alt="{{ img.caption }}" loading="lazy"></a>
+    {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+  </figure>
+  {% endfor %}
+</div>
+{% endif %}

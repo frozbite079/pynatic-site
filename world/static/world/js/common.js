@@ -40,6 +40,7 @@ export function addOutline(mesh, thickness = 0.08, color = '#3a2a22') {
   outline.scale.copy(s);
   outline.position.set(center.x * (1 - s.x), center.y * (1 - s.y), center.z * (1 - s.z));
   outline.userData.isOutline = true;
+  outline.raycast = () => {};
   mesh.add(outline);
   return outline;
 }

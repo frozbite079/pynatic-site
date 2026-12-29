@@ -142,23 +142,53 @@ function windMaterial() {
   });
 }
 
+const TILE = 36;
+const BLADE_PAD = 3; // tallest blade plus wind sway, so culling never clips a tuft
+
+// Instances are filled once, then bucketed into square tiles so the GPU only draws the tiles in view.
 function instanced(baseGeo, count, fill) {
-  const geo = new THREE.InstancedBufferGeometry();
-  geo.index = baseGeo.index;
-  geo.setAttribute('position', baseGeo.attributes.position);
-  geo.setAttribute('aMix', baseGeo.attributes.aMix);
-  geo.setAttribute('aCol', baseGeo.attributes.aCol);
   const offset = new Float32Array(count * 3);
   const params = new Float32Array(count * 4);
   const tint = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) fill(i, offset, params, tint);
-  geo.setAttribute('aOffset', new THREE.InstancedBufferAttribute(offset, 3));
-  geo.setAttribute('aParams', new THREE.InstancedBufferAttribute(params, 4));
-  geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3));
-  geo.instanceCount = count;
-  const mesh = new THREE.Mesh(geo, windMaterial());
-  mesh.frustumCulled = false;
-  return mesh;
+
+  const buckets = new Map();
+  for (let i = 0; i < count; i++) {
+    const key = `${Math.floor(offset[i * 3] / TILE)},${Math.floor(offset[i * 3 + 2] / TILE)}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(i);
+  }
+
+  const material = windMaterial();
+  const group = new THREE.Group();
+  const box = new THREE.Box3();
+  const point = new THREE.Vector3();
+  for (const ids of buckets.values()) {
+    const n = ids.length;
+    const o = new Float32Array(n * 3);
+    const p = new Float32Array(n * 4);
+    const c = new Float32Array(n * 3);
+    box.makeEmpty();
+    ids.forEach((src, j) => {
+      o.set(offset.subarray(src * 3, src * 3 + 3), j * 3);
+      p.set(params.subarray(src * 4, src * 4 + 4), j * 4);
+      c.set(tint.subarray(src * 3, src * 3 + 3), j * 3);
+      box.expandByPoint(point.set(o[j * 3], o[j * 3 + 1], o[j * 3 + 2]));
+    });
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.index = baseGeo.index;
+    geo.setAttribute('position', baseGeo.attributes.position);
+    geo.setAttribute('aMix', baseGeo.attributes.aMix);
+    geo.setAttribute('aCol', baseGeo.attributes.aCol);
+    geo.setAttribute('aOffset', new THREE.InstancedBufferAttribute(o, 3));
+    geo.setAttribute('aParams', new THREE.InstancedBufferAttribute(p, 4));
+    geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(c, 3));
+    geo.instanceCount = n;
+    geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    geo.boundingSphere.radius += BLADE_PAD;
+    group.add(new THREE.Mesh(geo, material));
+  }
+  return group;
 }
 
 function bladeGeometry() {

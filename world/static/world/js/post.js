@@ -88,6 +88,8 @@ class DepthOfFieldPass extends Pass {
         void main() {
           float centre = coc(linearDepth(vUv));
           vec3 sum = texture2D(tDiffuse, vUv).rgb;
+          // In-focus pixels sample the same texel on every tap, so the result is the pixel itself.
+          if (centre < 1e-5) { gl_FragColor = vec4(sum, 1.0); return; }
           float wsum = 1.0;
           float aspect = uRes.x / uRes.y;
           for (int i = 0; i < TAPS; i++) {
@@ -125,11 +127,11 @@ class DepthOfFieldPass extends Pass {
   dispose() { this.material.dispose(); this.quad.dispose(); }
 }
 
-export function createComposer(renderer, scene, camera, { bloom = true, dof = true, dofTaps = 16 } = {}) {
+export function createComposer(renderer, scene, camera, { bloom = true, dof = true, dofTaps = 16, samples = 4 } = {}) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const target = new THREE.WebGLRenderTarget(size.x, size.y, {
     type: THREE.HalfFloatType,
-    samples: 4,
+    samples,
     depthTexture: dof ? new THREE.DepthTexture(size.x, size.y) : null,
   });
   const composer = new EffectComposer(renderer, target);
@@ -161,6 +163,8 @@ export function createComposer(renderer, scene, camera, { bloom = true, dof = tr
       u.uRange.value = range;
       u.uAperture.value = strength;
     },
+    setDofEnabled(on) { if (dofPass) dofPass.enabled = on; },
+    setBloomEnabled(on) { if (bloomPass) bloomPass.enabled = on; },
     render(dt, t) {
       paint.uniforms.uTime.value = t;
       composer.render(dt);
