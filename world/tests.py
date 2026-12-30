@@ -1,12 +1,9 @@
+import datetime
+
 from django.test import TestCase
 from django.urls import reverse
 
-import shutil
-import tempfile
-
 from django.contrib.auth import get_user_model
-from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings
 
 from .models import BlogPost, CaseStudy, ContactMessage
 
@@ -20,10 +17,11 @@ class WorldTests(TestCase):
         self.assertContains(res, 'three.module.js')
 
     def test_3d_page_has_blog_stop_with_posts(self):
+        BlogPost.objects.create(title='Ship small', slug='ship-small', excerpt='e', body='b')
         res = self.client.get(reverse('world:index'))
         self.assertContains(res, 'id="blog"')
         self.assertContains(res, 'data-q="blog"')
-        self.assertContains(res, reverse('world:classic_post', args=['ship-small-ship-often']))
+        self.assertContains(res, reverse('world:classic_post', args=['ship-small']))
         self.assertContains(res, 'id="contact" data-stop="6"')
         self.assertContains(res, 'id="desktop" data-stop="3"')
         self.assertContains(res, 'data-q="desktop"')
@@ -83,13 +81,22 @@ class ClassicSiteTests(TestCase):
             self.assertContains(res, f'>{label}</a>')
 
     def test_case_studies_and_blog_pages(self):
+        CaseStudy.objects.create(title='ClausePilot', slug='clause-pilot', client='c', summary='s', challenge='c', solution='s')
+        BlogPost.objects.create(title='Ship small, ship often', slug='ship-small', excerpt='e', body='b',
+                                published_on=datetime.date(2026, 11, 18))
         self.assertContains(self.client.get(reverse('world:classic_cases')), 'ClausePilot')
         self.assertContains(self.client.get(reverse('world:classic_case', args=['clause-pilot'])), 'The challenge')
         self.assertContains(self.client.get(reverse('world:classic_blog')), 'Ship small, ship often')
-        res = self.client.get(reverse('world:classic_post', args=['ship-small-ship-often']))
+        res = self.client.get(reverse('world:classic_post', args=['ship-small']))
         self.assertContains(res, 'November 18, 2026')
         self.assertEqual(self.client.get('/classic/case-studies/nope/').status_code, 404)
         self.assertEqual(self.client.get('/classic/blog/nope/').status_code, 404)
+
+    def test_site_renders_with_no_posts_or_case_studies(self):
+        self.assertEqual(BlogPost.objects.count(), 0)
+        self.assertEqual(CaseStudy.objects.count(), 0)
+        for name in ('world:index', 'world:classic', 'world:classic_blog', 'world:classic_cases', 'world:classic_about'):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
 
     def test_service_detail_and_404(self):
         res = self.client.get(reverse('world:classic_service', args=['ai']))
@@ -126,58 +133,10 @@ class DesktopServiceTests(TestCase):
         self.assertContains(self.client.get(reverse('world:classic_services')), 'Desktop Application')
 
 
-TEST_MEDIA = tempfile.mkdtemp()
-
-
-def png_bytes():
-    import io
-
-    from PIL import Image
-    buf = io.BytesIO()
-    Image.new('RGB', (20, 12), '#2f9e6b').save(buf, 'PNG')
-    return buf.getvalue()
-
-
-@override_settings(MEDIA_ROOT=TEST_MEDIA)
-class AdminContentTests(TestCase):
-    @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        shutil.rmtree(TEST_MEDIA, ignore_errors=True)
-
+class ContentTests(TestCase):
     def setUp(self):
-        self.admin = get_user_model().objects.create_superuser('boss', 'boss@example.com', 'pw-for-tests-123')
-        self.client.force_login(self.admin)
-
-    def test_starter_posts_and_cases_are_seeded(self):
-        self.assertEqual(BlogPost.objects.count(), 4)
-        self.assertEqual(CaseStudy.objects.count(), 3)
-
-    def test_admin_uploads_blog_post_with_cover_and_it_appears_on_the_site(self):
-        res = self.client.post('/admin/world/blogpost/add/', {
-            'title': 'Hello admin', 'slug': 'hello-admin', 'tag': 'News', 'excerpt': 'Posted from the admin.',
-            'body': 'First paragraph.\n\n## A heading\n\nSecond paragraph.', 'published': 'on',
-            'published_on': '2026-12-01',
-            'cover_image': SimpleUploadedFile('cover.png', png_bytes(), content_type='image/png'),
-            'images-TOTAL_FORMS': '0', 'images-INITIAL_FORMS': '0', 'images-MIN_NUM_FORMS': '0', 'images-MAX_NUM_FORMS': '1000',
-        })
-        self.assertEqual(res.status_code, 302, getattr(res, 'context', None) and res.context['adminform'].form.errors)
-        post = BlogPost.objects.get(slug='hello-admin')
-        self.assertTrue(post.cover_image.name.startswith('blog/covers/'))
-        self.client.logout()
-        page = self.client.get(reverse('world:classic_post', args=['hello-admin']))
-        self.assertContains(page, '<h2>A heading</h2>')
-        self.assertContains(page, post.cover_image.url)
-        self.assertContains(self.client.get(reverse('world:classic_blog')), 'Hello admin')
-
-    def test_non_image_upload_is_rejected(self):
-        res = self.client.post('/admin/world/blogpost/add/', {
-            'title': 'Bad', 'slug': 'bad', 'excerpt': 'x', 'body': 'y', 'published': 'on', 'published_on': '2026-12-01',
-            'cover_image': SimpleUploadedFile('evil.png', b'not an image', content_type='image/png'),
-            'images-TOTAL_FORMS': '0', 'images-INITIAL_FORMS': '0', 'images-MIN_NUM_FORMS': '0', 'images-MAX_NUM_FORMS': '1000',
-        })
-        self.assertEqual(res.status_code, 200)
-        self.assertFalse(BlogPost.objects.filter(slug='bad').exists())
+        self.staff = get_user_model().objects.create_user('boss', 'boss@example.com', 'pw-for-tests-123', is_staff=True)
+        self.client.force_login(self.staff)
 
     def test_drafts_are_hidden_from_visitors_but_previewable_by_staff(self):
         BlogPost.objects.create(title='Secret', slug='secret', excerpt='e', body='b', published=False)
@@ -192,7 +151,8 @@ class AdminContentTests(TestCase):
         self.assertNotContains(self.client.get(reverse('world:classic_blog')), 'Secret')
 
     def test_case_results_and_about_me(self):
-        case = CaseStudy.objects.get(slug='trailmate')
+        case = CaseStudy.objects.create(title='T', slug='t', client='c', summary='s', challenge='c', solution='s',
+                                        results='4.8 | store rating')
         self.assertEqual(case.result_pairs()[0], ('4.8', 'store rating'))
         res = self.client.get(reverse('world:classic_about'))
         self.assertContains(res, "Hi, I'm Om Badhe")

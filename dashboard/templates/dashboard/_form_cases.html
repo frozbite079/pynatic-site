@@ -1,0 +1,21 @@
+<div class="card">
+  <h2>Overview</h2>
+  {% include "dashboard/_field.html" with field=form.title %}
+  <div class="row2">
+    {% include "dashboard/_field.html" with field=form.slug %}
+    {% include "dashboard/_field.html" with field=form.client %}
+  </div>
+  <div class="row3">
+    {% include "dashboard/_field.html" with field=form.kind %}
+    {% include "dashboard/_field.html" with field=form.year %}
+    {% include "dashboard/_field.html" with field=form.accent %}
+  </div>
+  {% include "dashboard/_field.html" with field=form.summary %}
+</div>
+<div class="card">
+  <h2>The story</h2>
+  {% include "dashboard/_field.html" with field=form.challenge %}
+  {% include "dashboard/_field.html" with field=form.solution %}
+  {% include "dashboard/_field.html" with field=form.results %}
+  {% include "dashboard/_field.html" with field=form.stack %}
+</div>

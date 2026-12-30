@@ -1,0 +1,10 @@
+<div class="card" data-gallery>
+  <h2>{% if section == 'posts' %}Extra images <small class="muted">shown under the article</small>{% else %}Gallery <small class="muted">screenshots on the case study page</small>{% endif %}</h2>
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}<p class="notice notice--error">{{ formset.non_form_errors.0 }}</p>{% endif %}
+  <div class="gallery" data-gallery-list>
+    {% for f in formset %}{% include "dashboard/_gallery_item.html" with f=f %}{% endfor %}
+  </div>
+  <template data-gallery-template>{% include "dashboard/_gallery_item.html" with f=formset.empty_form %}</template>
+  <button class="btn btn--ghost btn--sm" type="button" data-gallery-add>+ Add another image</button>
+</div>

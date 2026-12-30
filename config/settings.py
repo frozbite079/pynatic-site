@@ -32,13 +32,13 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'world',
+    'dashboard',
 ]
 
 MIDDLEWARE = [
@@ -118,9 +118,11 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-# Images uploaded through the admin panel (blog covers, case study screenshots, ...).
+# Images uploaded through the dashboard (blog covers, case study screenshots, ...).
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+LOGIN_URL = 'dashboard:login'
 
 
 # Email

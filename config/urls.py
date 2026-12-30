@@ -16,17 +16,12 @@ Including another URLconf
 """
 from django.conf import settings
 from django.conf.urls.static import static
-from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('dashboard/', include('dashboard.urls')),
     path('', include('world.urls')),
 ]
-
-admin.site.site_header = 'Pynatic admin'
-admin.site.site_title = 'Pynatic admin'
-admin.site.index_title = 'Blogs, case studies and site content'
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

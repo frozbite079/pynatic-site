@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if obj %}Edit {{ obj }}{% else %}New {{ res.singular }}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="crumbs"><a href="{% url 'dashboard:'|add:section %}">← {{ res.plural }}</a></p>
+    <h1>{% if obj %}{{ obj }}{% else %}New {{ res.singular }}{% endif %}</h1>
+  </div>
+  <div class="actions">
+    {% if view_url %}<a class="btn btn--ghost" href="{{ view_url }}" target="_blank" rel="noopener">View on site ↗</a>{% endif %}
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="editor" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="notice notice--error">{{ form.non_field_errors.0 }}</p>{% endif %}
+
+  <div class="editor__main">
+    {% if section == 'posts' %}
+      {% include "dashboard/_form_posts.html" %}
+    {% elif section == 'cases' %}
+      {% include "dashboard/_form_cases.html" %}
+    {% endif %}
+    {% include "dashboard/_gallery.html" %}
+  </div>
+
+  <aside class="editor__side">
+    <div class="card sticky">
+      <h2>Publish</h2>
+      {% include "dashboard/_field.html" with field=form.published %}
+      {% if section == 'posts' %}
+        {% include "dashboard/_field.html" with field=form.published_on %}
+      {% else %}
+        {% include "dashboard/_field.html" with field=form.order %}
+      {% endif %}
+      <button class="btn btn--primary btn--block" type="submit">Save {{ res.singular }}</button>
+      {% if obj %}
+      <a class="btn btn--ghost btn--block btn--danger-ghost" href="{% url 'dashboard:'|add:section|add:'_delete' obj.pk %}">Delete</a>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Cover image</h2>
+      <div class="preview" data-preview>
+        {% if obj and obj.cover_image %}<img src="{{ obj.cover_image.url }}" alt="Current cover">{% else %}<span class="muted">No image yet</span>{% endif %}
+      </div>
+      {{ form.cover_image }}
+      {% for e in form.cover_image.errors %}<small class="err">{{ e }}</small>{% endfor %}
+      <small class="help">{{ form.cover_image.help_text }}</small>
+      {% if obj and obj.cover_image %}{% include "dashboard/_field.html" with field=form.remove_cover %}{% endif %}
+    </div>
+  </aside>
+</form>
+{% endblock %}

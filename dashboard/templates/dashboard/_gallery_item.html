@@ -1,0 +1,14 @@
+<div class="gallery__item{% if f.errors %} has-error{% endif %}" data-gallery-item>
+  {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+  <div class="preview preview--sm" data-preview>
+    {% if f.instance.pk and f.instance.image %}<img src="{{ f.instance.image.url }}" alt="">{% else %}<span class="muted">New</span>{% endif %}
+  </div>
+  <div class="gallery__fields">
+    {{ f.image }}
+    {{ f.caption }}
+    {% for e in f.image.errors %}<small class="err">{{ e }}</small>{% endfor %}
+    {% for e in f.non_field_errors %}<small class="err">{{ e }}</small>{% endfor %}
+  </div>
+  <label class="gallery__order">Order {{ f.order }}</label>
+  {% if f.instance.pk %}<label class="gallery__del">{{ f.DELETE }} Remove</label>{% endif %}
+</div>

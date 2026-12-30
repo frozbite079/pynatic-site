@@ -1,0 +1,10 @@
+<div class="card">
+  <h2>Content</h2>
+  {% include "dashboard/_field.html" with field=form.title %}
+  <div class="row2">
+    {% include "dashboard/_field.html" with field=form.slug %}
+    {% include "dashboard/_field.html" with field=form.tag %}
+  </div>
+  {% include "dashboard/_field.html" with field=form.excerpt %}
+  {% include "dashboard/_field.html" with field=form.body %}
+</div>

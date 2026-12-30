@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block shell %}
+<main class="login" id="main">
+  <div class="login__card card">
+    <a class="brand" href="{% url 'world:classic' %}"><span class="brand__mark" aria-hidden="true">P</span>Pynatic</a>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to manage your blog, case studies and messages.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<p class="notice notice--error">{{ form.non_field_errors.0 }}</p>{% endif %}
+      {% include "dashboard/_field.html" with field=form.username %}
+      {% include "dashboard/_field.html" with field=form.password %}
+      <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+    </form>
+    <p class="login__back"><a href="{% url 'world:classic' %}">← Back to the website</a></p>
+  </div>
+</main>
+{% endblock %}

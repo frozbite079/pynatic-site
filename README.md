@@ -24,7 +24,7 @@ http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move t
   Om when you press F / tap next to him. The same profile appears in "Meet the developer" on the classic Home and About pages.
   Edit `FOUNDER` in `world/content.py` to change the text, links or dialogue.
 - **Blog pavilion:** the 3D tour has a Blog stop (an open-air reading pavilion with a lectern and floating pages) that lists the latest
-  posts from the database (managed in the admin) and links to the full blog.
+  posts from the database (managed in the dashboard) and links to the full blog.
 - **Meadow quest:** while exploring, a checklist appears. Visit the Web cottage, AI shrine, Desktop studio, Mobile windmill, Blog pavilion and campfire (F)
   and collect all 12 glowing leaves. Finishing it gives Sprout a new "Meadow Hero" outfit (no discounts or codes involved).
   Progress is kept in the browser's localStorage and can be restarted from the quest panel.
@@ -32,11 +32,13 @@ http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move t
   with a layered parallax hero (scroll and pointer driven; disabled for `prefers-reduced-motion`).
   It works without WebGL or JavaScript. The About page has an "About me" section (Om Badhe's profile, education path and LinkedIn link,
   from `FOUNDER` in `world/content.py`). Visitors whose browser can't run WebGL are redirected there automatically.
-- **Admin panel:** `python manage.py createsuperuser`, then open `/admin/`.
+- **Dashboard:** `python manage.py createsuperuser`, then sign in at `/dashboard/`.
+  It replaces Django's admin and is only for publishing **blog posts** and **case studies**,
+  each with a cover image and extra gallery images.
   - *Blog posts* and *Case studies*: write them, upload a cover image and extra images (screenshots, with captions), save as draft
     or publish. In the body, start a line with `## ` for a heading. Case-study results are one `value | label` per line.
     Drafts stay hidden from visitors but staff who are logged in can preview them on the site. Images must be real pictures up to 5 MB.
-  - *Services* (title, tagline, technologies) and *Contact messages* are managed here too.
+  - Services and contact-form messages are not part of the dashboard.
   - Uploaded files go to `media/` (git-ignored). Django serves them only when `DEBUG` is on; in production serve `MEDIA_ROOT` at `/media/`
     from your web server or object storage. Uploads need Pillow (in `requirements.txt`).
 - **Icon:** `world/static/world/img/` (`favicon.svg`, `favicon.ico`, Apple touch and PWA icons) plus `site.webmanifest`.

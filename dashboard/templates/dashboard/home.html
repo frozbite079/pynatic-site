@@ -1,0 +1,47 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dashboard</p>
+    <h1>Hello, {{ request.user.get_username }}</h1>
+    <p class="muted">Upload blog posts and case studies, with their images.</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn--primary" href="{% url 'dashboard:posts_new' %}">+ New blog post</a>
+    <a class="btn btn--ghost" href="{% url 'dashboard:cases_new' %}">+ New case study</a>
+  </div>
+</div>
+
+<div class="stats">
+  {% for s in stats %}
+  <a class="card stat" href="{{ s.url }}">
+    <span class="stat__label">{{ s.label }}</span>
+    <strong class="stat__value">{{ s.value }}</strong>
+    <span class="muted">{{ s.note }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="cols">
+  <section class="card">
+    <div class="card__head"><h2>Recent blog posts</h2><a class="link-arrow" href="{% url 'dashboard:posts' %}">All posts →</a></div>
+    {% for p in recent_posts %}
+    <a class="item" href="{% url 'dashboard:posts_edit' p.pk %}">
+      <span class="item__body"><strong>{{ p.title }}</strong><span class="muted">{{ p.published_on|date:"M j, Y" }}</span></span>
+      <span class="pill {% if p.published %}pill--live{% endif %}">{% if p.published %}Published{% else %}Draft{% endif %}</span>
+    </a>
+    {% empty %}<p class="empty">No posts yet.</p>{% endfor %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2>Case studies</h2><a class="link-arrow" href="{% url 'dashboard:cases' %}">All case studies →</a></div>
+    {% for c in recent_cases %}
+    <a class="item" href="{% url 'dashboard:cases_edit' c.pk %}">
+      <span class="item__body"><strong>{{ c.title }}</strong><span class="muted">{{ c.client }} · {{ c.year }}</span></span>
+      <span class="pill {% if c.published %}pill--live{% endif %}">{% if c.published %}Published{% else %}Draft{% endif %}</span>
+    </a>
+    {% empty %}<p class="empty">No case studies yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
