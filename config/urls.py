@@ -20,6 +20,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path('dashboard/', include('dashboard.urls')),
+    path('api/chat/', include('chatbot.urls')),
     path('', include('world.urls')),
 ]
 

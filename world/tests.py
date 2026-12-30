@@ -1,6 +1,9 @@
 import datetime
+import json
+from unittest import mock
 
-from django.test import TestCase
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from django.contrib.auth import get_user_model
@@ -8,6 +11,7 @@ from django.contrib.auth import get_user_model
 from .models import BlogPost, CaseStudy, ContactMessage
 
 
+@override_settings(CONTACT_RELAY_URL='')
 class WorldTests(TestCase):
     def test_index_renders_seeded_services_from_database(self):
         res = self.client.get(reverse('world:index'))
@@ -58,6 +62,7 @@ class WorldTests(TestCase):
         self.assertEqual(self.client.get(reverse('world:contact')).status_code, 405)
 
 
+@override_settings(CONTACT_RELAY_URL='')
 class ClassicSiteTests(TestCase):
     def test_pages_render_with_brand_and_database_services(self):
         for name in ('classic', 'classic_services', 'classic_about', 'classic_contact'):
@@ -158,3 +163,63 @@ class ContentTests(TestCase):
         self.assertContains(res, "Hi, I'm Om Badhe")
         self.assertContains(res, 'My path')
         self.assertContains(res, 'M.Tech')
+
+
+class FakeRelayResponse:
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return json.dumps(self.body).encode()
+
+
+FORM = {'name': 'Ada', 'email': 'ada@example.com', 'interest': 'Web Development', 'message': 'Build me a site'}
+
+
+@override_settings(CONTACT_RELAY_URL='https://relay.test/ajax/pynatic079@gmail.com')
+class ContactDeliveryTests(TestCase):
+    def test_relay_gets_the_visitors_email_and_message_from_both_forms(self):
+        with mock.patch('world.notify.urllib.request.urlopen', return_value=FakeRelayResponse({'success': 'true'})) as urlopen:
+            self.client.post(reverse('world:classic_contact'), {**FORM, 'name': 'Ada\nBcc: x'})
+            self.client.post(reverse('world:contact'), FORM)
+        self.assertEqual(urlopen.call_count, 2)
+        req = urlopen.call_args_list[0][0][0]
+        self.assertEqual(req.full_url, 'https://relay.test/ajax/pynatic079@gmail.com')
+        sent = json.loads(req.data)
+        self.assertEqual(sent['email'], 'ada@example.com')
+        self.assertEqual(sent['message'], 'Build me a site')
+        self.assertEqual(sent['_subject'], 'New enquiry from Ada Bcc: x - Web Development')
+        self.assertEqual(ContactMessage.objects.count(), 2)
+
+    def test_message_is_kept_and_visitor_sees_success_when_delivery_fails(self):
+        with mock.patch('world.notify.urllib.request.urlopen', side_effect=OSError('offline')), self.assertLogs('world.notify', 'ERROR'):
+            res = self.client.post(reverse('world:contact'), FORM)
+        self.assertEqual(res.json(), {'ok': True})
+        self.assertEqual(ContactMessage.objects.get().email, 'ada@example.com')
+
+    def test_relay_refusal_is_logged_not_shown(self):
+        with mock.patch('world.notify.urllib.request.urlopen', return_value=FakeRelayResponse({'success': 'false', 'message': 'activate'})), \
+                self.assertLogs('world.notify', 'ERROR'):
+            res = self.client.post(reverse('world:classic_contact'), FORM)
+        self.assertRedirects(res, reverse('world:classic_contact') + '?sent=1')
+
+    def test_invalid_form_sends_nothing(self):
+        with mock.patch('world.notify.urllib.request.urlopen') as urlopen:
+            self.client.post(reverse('world:contact'), {'name': 'Ada', 'email': 'nope', 'message': 'Hi'})
+        urlopen.assert_not_called()
+
+    @override_settings(SMTP_PASSWORD='app-password')
+    def test_smtp_is_used_instead_of_the_relay_when_a_password_is_set(self):
+        with mock.patch('world.notify.urllib.request.urlopen') as urlopen:
+            self.client.post(reverse('world:contact'), FORM)
+        urlopen.assert_not_called()
+        self.assertEqual(len(mail.outbox), 1)
+        msg = mail.outbox[0]
+        self.assertEqual((msg.to, msg.reply_to), (['pynatic079@gmail.com'], ['ada@example.com']))
+        self.assertIn('Build me a site', msg.body)

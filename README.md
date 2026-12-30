@@ -41,6 +41,17 @@ http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move t
   - Services and contact-form messages are not part of the dashboard.
   - Uploaded files go to `media/` (git-ignored). Django serves them only when `DEBUG` is on; in production serve `MEDIA_ROOT` at `/media/`
     from your web server or object storage. Uploads need Pillow (in `requirements.txt`).
+- **Pyantic AI chat assistant:** a floating chat on every public page (classic site and the 3D world) that answers questions about the services, case studies,
+  blog posts and the developer, using live data from the database. When someone asks about a page it opens it (including the 3D world).
+  It calls Sarvam AI (`sarvam-105b`) from the server, so put your key in a git-ignored `.env` file (`SARVAM_API_KEY=...`, see `.env.example`).
+  Each visitor's conversation is kept only in their own browser (localStorage) and can be cleared from the chat header. The name is `CHATBOT_NAME` in `config/settings.py`.
+  Without a key the chat button is hidden.
+- **Contact form:** visitors enter their name, their own email, what they're interested in and a message (classic site and the 3D mailbox). Every message
+  is stored in the database and delivered to `pynatic079@gmail.com` (`CONTACT_EMAIL`) with the visitor's address as the reply address. Delivery needs no
+  password by default: it uses the free [FormSubmit](https://formsubmit.co) relay, and the **first** message after you deploy makes FormSubmit email
+  pynatic079@gmail.com an activation link; click it once and every later message arrives. Set `SITE_URL` to your real domain (e.g. `https://pynatic.com`).
+  To send through Gmail instead, set `EMAIL_HOST_PASSWORD` to a Gmail App Password (it takes priority over the relay). A delivery failure never shows the
+  visitor an error and never loses the message; it is logged.
 - **Icon:** `world/static/world/img/` (`favicon.svg`, `favicon.ico`, Apple touch and PWA icons) plus `site.webmanifest`.
 - URL options: `?q=low` for weaker GPUs, `?q=high` for more grass, `?fps` for an fps / draw-call overlay, `?perf=0` to turn off the
   adaptive quality governor (it lowers resolution, then depth of field, bloom and shadows if the frame rate stays under 40 fps; the

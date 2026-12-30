@@ -6,6 +6,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from . import content
 from .forms import ContactForm
 from .models import BlogPost, CaseStudy, Service
+from .notify import send_contact_email
 
 
 def _posts(request=None):
@@ -30,7 +31,7 @@ def index(request):
 def contact_api(request):
     form = ContactForm(request.POST)
     if form.is_valid():
-        form.save()
+        send_contact_email(form.save())
         return JsonResponse({'ok': True})
     return JsonResponse({'ok': False, 'errors': form.errors.get_json_data()}, status=400)
 
@@ -116,7 +117,7 @@ def classic_contact(request):
     if request.method == 'POST':
         form = ContactForm(request.POST)
         if form.is_valid():
-            form.save()
+            send_contact_email(form.save())
             return redirect(f"{reverse('world:classic_contact')}?sent=1")
     else:
         form = ContactForm(initial=initial)

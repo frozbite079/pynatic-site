@@ -143,6 +143,7 @@
   </div>
 
   <noscript><p class="noscript">This site uses WebGL and JavaScript to draw its 3D meadow. <a href="{% url 'world:classic' %}">Open the regular site</a>.</p></noscript>
+  {% include "chatbot/widget.html" with chat_theme="meadow" %}
   <script type="module" src="{% static 'world/js/app.js' %}"></script>
 </body>
 </html>

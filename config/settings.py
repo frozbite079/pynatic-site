@@ -16,6 +16,15 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load KEY=VALUE pairs from an optional, git-ignored .env file (real environment variables win).
+_env_file = BASE_DIR / '.env'
+if _env_file.exists():
+    for _line in _env_file.read_text().splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith('#') and '=' in _line:
+            _key, _, _value = _line.partition('=')
+            os.environ.setdefault(_key.strip(), _value.strip().strip('"\''))
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -39,6 +48,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'world',
     'dashboard',
+    'chatbot',
 ]
 
 MIDDLEWARE = [
@@ -63,6 +73,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'chatbot.context_processors.chatbot',
             ],
         },
     },
@@ -124,12 +135,47 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 LOGIN_URL = 'dashboard:login'
 
+# Site assistant (Sarvam AI). The key is read from the environment / .env and never committed.
+# SARVAM_REASONING_EFFORT: none/low/medium/high/max, or empty to turn reasoning off. "low" follows the page-opening rules most reliably.
+CHATBOT_NAME = 'Pyantic AI'
+SARVAM_API_KEY = os.environ.get('SARVAM_API_KEY', '')
+SARVAM_MODEL = os.environ.get('SARVAM_MODEL', 'sarvam-105b')
+SARVAM_REASONING_EFFORT = os.environ.get('SARVAM_REASONING_EFFORT', 'low')
+
+
+# Contact
+# A visitor fills in the contact form (name, their email, message) and it is delivered to CONTACT_EMAIL. Every message is
+# also stored in the database. Delivery goes through Gmail SMTP when EMAIL_HOST_PASSWORD (a Gmail App Password for
+# EMAIL_HOST_USER) is set, otherwise through the FormSubmit relay (no password; see README), which is switched off by
+# setting CONTACT_RELAY_URL to an empty value. With neither, the message is only stored (and printed in development).
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'pynatic079@gmail.com')
+CONTACT_RELAY_URL = os.environ.get('CONTACT_RELAY_URL', f'https://formsubmit.co/ajax/{CONTACT_EMAIL}')
+SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000')
+SMTP_USER = os.environ.get('EMAIL_HOST_USER', CONTACT_EMAIL)
+SMTP_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')
+DEFAULT_FROM_EMAIL = f'Pynatic Website <{SMTP_USER}>'
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+# (Django 6.1 does not allow the old EMAIL_HOST_* setting names together with MAILERS.)
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if SMTP_PASSWORD:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ.get('EMAIL_HOST', 'smtp.gmail.com'),
+                'port': int(os.environ.get('EMAIL_PORT', '587')),
+                'username': SMTP_USER,
+                'password': SMTP_PASSWORD,
+                'use_tls': True,
+                'timeout': 15,
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }

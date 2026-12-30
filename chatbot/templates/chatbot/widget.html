@@ -1,0 +1,51 @@
+{% load static %}{% if CHATBOT_ENABLED %}
+<link rel="stylesheet" href="{% static 'chatbot/css/chatbot.css' %}">
+<div class="pyai" id="pyai" data-theme="{{ chat_theme|default:'site' }}" data-api="{% url 'chatbot:chat' %}" data-name="{{ CHATBOT_NAME }}">
+  <p class="pyai__teaser" id="pyai-teaser" hidden>
+    <button type="button" class="pyai__teaser-text" id="pyai-teaser-open">Hi! Ask me anything about {{ brand|default:'Pynatic' }} 👋</button>
+    <button type="button" class="pyai__teaser-x" id="pyai-teaser-x" aria-label="Dismiss">×</button>
+  </p>
+  <button type="button" class="pyai__launcher" id="pyai-launch" aria-controls="pyai-panel" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.1 6.1 6.1 2.1-6.1 2.1L12 19l-2.1-6.2-6.1-2.1 6.1-2.1z"/><path d="M19 15.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" opacity=".75"/></svg>
+    <span>Ask {{ CHATBOT_NAME }}</span>
+  </button>
+
+  <section class="pyai__panel" id="pyai-panel" role="dialog" aria-label="{{ CHATBOT_NAME }} chat" hidden>
+    <header class="pyai__head">
+      <span class="pyai__avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.1 6.1 6.1 2.1-6.1 2.1L12 19l-2.1-6.2-6.1-2.1 6.1-2.1z"/></svg></span>
+      <div class="pyai__who">
+        <strong>{{ CHATBOT_NAME }}</strong>
+        <small><i aria-hidden="true"></i> Online · Here to help</small>
+      </div>
+      <button type="button" class="pyai__icon" id="pyai-clear" title="Clear chat" aria-label="Clear chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="pyai__icon" id="pyai-close" title="Close" aria-label="Close chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="pyai__confirm" id="pyai-confirm" hidden>
+      <span>Clear this conversation?</span>
+      <button type="button" id="pyai-confirm-no">Keep</button>
+      <button type="button" id="pyai-confirm-yes" class="is-danger">Clear chat</button>
+    </div>
+
+    <div class="pyai__log" id="pyai-log" role="log" aria-live="polite"></div>
+
+    <form class="pyai__form" id="pyai-form" autocomplete="off">
+      {% csrf_token %}
+      <div class="pyai__chips" id="pyai-chips"></div>
+      <div class="pyai__row">
+        <textarea id="pyai-input" rows="1" maxlength="1000" placeholder="Ask me anything about {{ brand|default:'Pynatic' }}…" aria-label="Message"></textarea>
+        <button type="submit" class="pyai__send" id="pyai-send" aria-label="Send">
+          <svg class="i-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <p class="pyai__foot">AI can make mistakes. Your chat is saved only in this browser.</p>
+    </form>
+  </section>
+</div>
+<script src="{% static 'chatbot/js/chatbot.js' %}" defer></script>
+{% endif %}
