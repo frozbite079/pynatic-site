@@ -96,6 +96,7 @@
           {% csrf_token %}
           <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
           <label>Email <input type="email" name="email" autocomplete="email" required></label>
+          <label>Mobile no (optional) <input type="tel" name="mobile" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+91 98765 43210"></label>
           <label>I’m interested in
             <select name="interest">
               {% for i in interests %}<option>{{ i }}</option>{% endfor %}

@@ -25,6 +25,7 @@ def _send_smtp(contact):
     body = (
         f'Name: {contact.name}\n'
         f'Email: {contact.email}\n'
+        f'Mobile no: {contact.mobile or "-"}\n'
         f'Interested in: {contact.interest or "-"}\n\n'
         f'{contact.message}\n'
     )
@@ -39,6 +40,7 @@ def _send_relay(contact):
     payload = {
         'name': contact.name,
         'email': contact.email,
+        'mobile': contact.mobile or '-',
         'interest': contact.interest or '-',
         'message': contact.message,
         '_subject': _subject(contact),

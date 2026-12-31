@@ -27,6 +27,11 @@
         <input id="{{ form.email.id_for_label }}" type="email" name="email" value="{{ form.email.value|default_if_none:'' }}" autocomplete="email" required>
         {% for e in form.email.errors %}<small class="err">{{ e }}</small>{% endfor %}
       </div>
+      <div class="field{% if form.mobile.errors %} has-error{% endif %}">
+        <label for="{{ form.mobile.id_for_label }}">Mobile no <span class="opt">(optional)</span></label>
+        <input id="{{ form.mobile.id_for_label }}" type="tel" name="mobile" value="{{ form.mobile.value|default_if_none:'' }}" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+91 98765 43210">
+        {% for e in form.mobile.errors %}<small class="err">{{ e }}</small>{% endfor %}
+      </div>
       <div class="field">
         <label for="{{ form.interest.id_for_label }}">I’m interested in</label>
         <select id="{{ form.interest.id_for_label }}" name="interest">

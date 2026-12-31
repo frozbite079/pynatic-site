@@ -232,3 +232,33 @@ class ContactDeliveryTests(TestCase):
             res = self.client.post(reverse('world:classic_contact'), FORM)
         self.assertRedirects(res, reverse('world:classic_contact') + '?sent=1')
         self.assertEqual(ContactMessage.objects.count(), 1)
+
+
+@override_settings(CONTACT_RELAY_URL='', SMTP_PASSWORD='')
+class MobileNumberTests(TestCase):
+    FORM = {'name': 'Ada', 'email': 'ada@example.com', 'interest': 'Web Development', 'message': 'Hi'}
+
+    def test_classic_form_shows_a_mobile_field_and_saves_it(self):
+        self.assertContains(self.client.get(reverse('world:classic_contact')), 'name="mobile"')
+        self.assertContains(self.client.get(reverse('world:index')), 'name="mobile"')
+        self.client.post(reverse('world:classic_contact'), {**self.FORM, 'mobile': '  +91   98765 43210 '})
+        self.assertEqual(ContactMessage.objects.get().mobile, '+91 98765 43210')
+
+    def test_mobile_is_optional(self):
+        res = self.client.post(reverse('world:contact'), self.FORM)
+        self.assertEqual(res.json(), {'ok': True})
+        self.assertEqual(ContactMessage.objects.get().mobile, '')
+
+    def test_bad_mobile_numbers_are_rejected(self):
+        for bad in ('abc123456', '12345', '1' * 16):
+            res = self.client.post(reverse('world:contact'), {**self.FORM, 'mobile': bad})
+            self.assertEqual(res.status_code, 400, bad)
+            self.assertIn('mobile', res.json()['errors'])
+        self.assertEqual(ContactMessage.objects.count(), 0)
+
+    @override_settings(SMTP_PASSWORD='app-password', SMTP_USER='pynatic079@gmail.com')
+    def test_mobile_is_in_the_email(self):
+        with mock.patch('world.notify.yagmail.SMTP') as smtp:
+            self.client.post(reverse('world:contact'), {**self.FORM, 'mobile': '+91 98765 43210'})
+        contents = smtp.return_value.__enter__.return_value.send.call_args.kwargs['contents']
+        self.assertIn('Mobile no: +91 98765 43210', contents)

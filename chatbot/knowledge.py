@@ -98,7 +98,7 @@ PAGES
 
 ABOUT {content.BRAND.upper()}
 {content.BRAND} is a studio covering web, AI, desktop and mobile development under one roof, from idea to launch. It has a regular website and an interactive 3D meadow world ({reverse('world:index')}) where each service is a landmark you can walk to (move with WASD or arrow keys, Shift to run, Space to jump, F to visit a landmark).
-Typical reply time to messages: about a day. Contact email: {settings.CONTACT_EMAIL}. Visitors write to the studio with the contact page form: they enter their name, their email, what they are interested in and a message, and it reaches the studio. {content.QUOTE[0]}
+Typical reply time to messages: about a day. Contact email: {settings.CONTACT_EMAIL}. Visitors write to the studio with the contact page form: they enter their name, their email, an optional mobile number, what they are interested in and a message, and it reaches the studio. {content.QUOTE[0]}
 
 SERVICES
 {_services_text()}

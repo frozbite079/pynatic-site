@@ -36,6 +36,7 @@ class Service(models.Model):
 class ContactMessage(models.Model):
     name = models.CharField(max_length=80)
     email = models.EmailField()
+    mobile = models.CharField('mobile no', max_length=20, blank=True)
     interest = models.CharField(max_length=80, blank=True)
     message = models.TextField(max_length=2000)
     created_at = models.DateTimeField(auto_now_add=True)

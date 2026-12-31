@@ -46,7 +46,7 @@ http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move t
   It calls Sarvam AI (`sarvam-105b`) from the server, so put your key in a git-ignored `.env` file (`SARVAM_API_KEY=...`, see `.env.example`).
   Each visitor's conversation is kept only in their own browser (localStorage) and can be cleared from the chat header. The name is `CHATBOT_NAME` in `config/settings.py`.
   Without a key the chat button is hidden.
-- **Contact form:** visitors enter their name, their own email, what they're interested in and a message (classic site and the 3D mailbox). Every message
+- **Contact form:** visitors enter their name, their own email, an optional mobile number, what they're interested in and a message (classic site and the 3D mailbox). Every message
   is stored in the database and delivered to `pynatic079@gmail.com` (`CONTACT_EMAIL`) with the visitor's address as the reply address. Delivery needs no
   password by default: it uses the free [FormSubmit](https://formsubmit.co) relay, and the **first** message after you deploy makes FormSubmit email
   pynatic079@gmail.com an activation link; click it once and every later message arrives. Set `SITE_URL` to your real domain (e.g. `https://pynatic.com`).
