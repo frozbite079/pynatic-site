@@ -50,7 +50,7 @@ http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move t
   is stored in the database and delivered to `pynatic079@gmail.com` (`CONTACT_EMAIL`) with the visitor's address as the reply address. Delivery needs no
   password by default: it uses the free [FormSubmit](https://formsubmit.co) relay, and the **first** message after you deploy makes FormSubmit email
   pynatic079@gmail.com an activation link; click it once and every later message arrives. Set `SITE_URL` to your real domain (e.g. `https://pynatic.com`).
-  To send through Gmail instead, set `EMAIL_HOST_PASSWORD` to a Gmail App Password (it takes priority over the relay). A delivery failure never shows the
+  To send through Gmail instead, set `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` (a Gmail App Password) and it is sent with the [yagmail](https://github.com/kootenpv/yagmail) library over Gmail SMTP (it takes priority over the relay; it needs a network that allows outgoing mail). A delivery failure never shows the
   visitor an error and never loses the message; it is logged.
 - **Icon:** `world/static/world/img/` (`favicon.svg`, `favicon.ico`, Apple touch and PWA icons) plus `site.webmanifest`.
 - URL options: `?q=low` for weaker GPUs, `?q=high` for more grass, `?fps` for an fps / draw-call overlay, `?perf=0` to turn off the

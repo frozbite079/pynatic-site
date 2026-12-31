@@ -3,8 +3,9 @@ import logging
 import urllib.error
 import urllib.request
 
+import yagmail
 from django.conf import settings
-from django.core.mail import EmailMessage
+from yagmail.error import YagAddressError, YagConnectionClosed, YagInvalidEmailAddress
 
 log = logging.getLogger(__name__)
 
@@ -27,10 +28,11 @@ def _send_smtp(contact):
         f'Interested in: {contact.interest or "-"}\n\n'
         f'{contact.message}\n'
     )
-    EmailMessage(
-        subject=_subject(contact), body=body, from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[settings.CONTACT_EMAIL], reply_to=[contact.email],
-    ).send()
+    with yagmail.SMTP(settings.SMTP_USER, settings.SMTP_PASSWORD) as yag:
+        yag.send(
+            to=settings.CONTACT_EMAIL, subject=_subject(contact), contents=body,
+            headers={'Reply-To': contact.email},
+        )
 
 
 def _send_relay(contact):
@@ -68,7 +70,8 @@ def send_contact_email(contact):
             _send_relay(contact)
         else:
             return False
-    except (OSError, ValueError, RuntimeError, urllib.error.URLError):
+    except (OSError, ValueError, RuntimeError, urllib.error.URLError,
+            YagAddressError, YagConnectionClosed, YagInvalidEmailAddress):
         log.exception('Could not deliver contact message #%s to %s', contact.pk, settings.CONTACT_EMAIL)
         return False
     return True

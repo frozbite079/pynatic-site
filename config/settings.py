@@ -145,7 +145,7 @@ SARVAM_REASONING_EFFORT = os.environ.get('SARVAM_REASONING_EFFORT', 'low')
 
 # Contact
 # A visitor fills in the contact form (name, their email, message) and it is delivered to CONTACT_EMAIL. Every message is
-# also stored in the database. Delivery goes through Gmail SMTP when EMAIL_HOST_PASSWORD (a Gmail App Password for
+# also stored in the database. Delivery goes through Gmail SMTP (the yagmail library) when EMAIL_HOST_PASSWORD (a Gmail App Password for
 # EMAIL_HOST_USER) is set, otherwise through the FormSubmit relay (no password; see README), which is switched off by
 # setting CONTACT_RELAY_URL to an empty value. With neither, the message is only stored (and printed in development).
 CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'pynatic079@gmail.com')
@@ -156,26 +156,10 @@ SMTP_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')
 DEFAULT_FROM_EMAIL = f'Pynatic Website <{SMTP_USER}>'
 
 # Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-# (Django 6.1 does not allow the old EMAIL_HOST_* setting names together with MAILERS.)
-
-if SMTP_PASSWORD:
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-            'OPTIONS': {
-                'host': os.environ.get('EMAIL_HOST', 'smtp.gmail.com'),
-                'port': int(os.environ.get('EMAIL_PORT', '587')),
-                'username': SMTP_USER,
-                'password': SMTP_PASSWORD,
-                'use_tls': True,
-                'timeout': 15,
-            },
-        },
-    }
-else:
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-        },
-    }
+# Contact mail is sent by world/notify.py (yagmail over Gmail SMTP, or the FormSubmit relay). Django's own mail backend is
+# only the console, so nothing else sends email by accident.
+MAILERS = {
+    'default': {
+        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    },
+}

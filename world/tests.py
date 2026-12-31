@@ -11,7 +11,7 @@ from django.contrib.auth import get_user_model
 from .models import BlogPost, CaseStudy, ContactMessage
 
 
-@override_settings(CONTACT_RELAY_URL='')
+@override_settings(CONTACT_RELAY_URL='', SMTP_PASSWORD='')
 class WorldTests(TestCase):
     def test_index_renders_seeded_services_from_database(self):
         res = self.client.get(reverse('world:index'))
@@ -62,7 +62,7 @@ class WorldTests(TestCase):
         self.assertEqual(self.client.get(reverse('world:contact')).status_code, 405)
 
 
-@override_settings(CONTACT_RELAY_URL='')
+@override_settings(CONTACT_RELAY_URL='', SMTP_PASSWORD='')
 class ClassicSiteTests(TestCase):
     def test_pages_render_with_brand_and_database_services(self):
         for name in ('classic', 'classic_services', 'classic_about', 'classic_contact'):
@@ -182,7 +182,7 @@ class FakeRelayResponse:
 FORM = {'name': 'Ada', 'email': 'ada@example.com', 'interest': 'Web Development', 'message': 'Build me a site'}
 
 
-@override_settings(CONTACT_RELAY_URL='https://relay.test/ajax/pynatic079@gmail.com')
+@override_settings(CONTACT_RELAY_URL='https://relay.test/ajax/pynatic079@gmail.com', SMTP_PASSWORD='')
 class ContactDeliveryTests(TestCase):
     def test_relay_gets_the_visitors_email_and_message_from_both_forms(self):
         with mock.patch('world.notify.urllib.request.urlopen', return_value=FakeRelayResponse({'success': 'true'})) as urlopen:
@@ -214,12 +214,21 @@ class ContactDeliveryTests(TestCase):
             self.client.post(reverse('world:contact'), {'name': 'Ada', 'email': 'nope', 'message': 'Hi'})
         urlopen.assert_not_called()
 
-    @override_settings(SMTP_PASSWORD='app-password')
-    def test_smtp_is_used_instead_of_the_relay_when_a_password_is_set(self):
-        with mock.patch('world.notify.urllib.request.urlopen') as urlopen:
+    @override_settings(SMTP_PASSWORD='app-password', SMTP_USER='pynatic079@gmail.com')
+    def test_yagmail_is_used_instead_of_the_relay_when_a_password_is_set(self):
+        with mock.patch('world.notify.urllib.request.urlopen') as urlopen, mock.patch('world.notify.yagmail.SMTP') as smtp:
             self.client.post(reverse('world:contact'), FORM)
         urlopen.assert_not_called()
-        self.assertEqual(len(mail.outbox), 1)
-        msg = mail.outbox[0]
-        self.assertEqual((msg.to, msg.reply_to), (['pynatic079@gmail.com'], ['ada@example.com']))
-        self.assertIn('Build me a site', msg.body)
+        smtp.assert_called_once_with('pynatic079@gmail.com', 'app-password')
+        kwargs = smtp.return_value.__enter__.return_value.send.call_args.kwargs
+        self.assertEqual(kwargs['to'], 'pynatic079@gmail.com')
+        self.assertEqual(kwargs['headers'], {'Reply-To': 'ada@example.com'})
+        self.assertIn('Build me a site', kwargs['contents'])
+
+    @override_settings(SMTP_PASSWORD='app-password')
+    def test_smtp_failure_is_logged_and_the_message_is_still_saved(self):
+        with mock.patch('world.notify.yagmail.SMTP', side_effect=OSError('Network is unreachable')), \
+                self.assertLogs('world.notify', 'ERROR'):
+            res = self.client.post(reverse('world:classic_contact'), FORM)
+        self.assertRedirects(res, reverse('world:classic_contact') + '?sent=1')
+        self.assertEqual(ContactMessage.objects.count(), 1)
