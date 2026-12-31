@@ -89,7 +89,7 @@ ENGAGEMENTS = [
 
 FAQ = [
     ('How long does a typical project take?',
-     'Small sites ship in a few weeks. Apps and AI features usually take 6 to 12 weeks, depending on scope.'),
+     'Small sites ship in a few days. Apps and AI features usually take 6 to 12 weeks, depending on scope.'),
     ('Can you work with our existing codebase?',
      'Yes. We regularly extend and modernise existing web, mobile and data projects.'),
     ('Do you build AI features into existing products?',
