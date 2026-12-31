@@ -91,7 +91,7 @@
     const card = document.createElement('div');
     card.className = 'pyai__go';
     const here = samePage(target.path);
-    card.innerHTML = `<div><b>${esc(target.label)}</b><small>${here ? 'You are already on this page.' : esc(target.path)}</small></div>`;
+    card.innerHTML = `<div><b>${esc(target.label)}</b>${here ? '<small>You are already on this page.</small>' : ''}</div>`;
     if (here) { msgEl.appendChild(card); return; }
     const actions = document.createElement('div');
     actions.className = 'pyai__go-actions';
