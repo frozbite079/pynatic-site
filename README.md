@@ -29,4 +29,7 @@ Open http://127.0.0.1:8000/. Run the tests with `python manage.py test`.
 | `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Gmail address and App Password for contact emails (sent with yagmail) |
 | `SITE_URL` | Your real domain, e.g. `https://pynatic.com` |
 
+For a server, also set `DJANGO_ALLOWED_HOSTS` (your IP / domain) and `DJANGO_CSRF_TRUSTED_ORIGINS`, and run
+`python manage.py runserver 0.0.0.0:8000` so it listens on all interfaces (the default only listens on localhost).
+
 `.env` is git-ignored. Never commit keys.
