@@ -107,6 +107,7 @@ FOUNDER = {
     'role': 'Founder & Developer of Pynatic',
     'initials': 'OB',
     'linkedin': 'https://www.linkedin.com/in/om-badhe-25123b2b7/',
+    'huggingface': 'https://huggingface.co/frozbite',
     'interest': 'AI / ML development',
     'education': ['M.Tech', 'B.Tech', 'Diploma in Computer Science'],
     # Diploma, then B.Tech, then M.Tech: shown as a path on the About page.
@@ -128,6 +129,6 @@ FOUNDER = {
         'Hey! Do you know Om Badhe? He is the founder of Pynatic and the developer who built this whole meadow. Yes, even me!',
         'Om has studied computer science all the way: a Diploma, a B.Tech and an M.Tech. That is a lot of learning!',
         'These days he is really enthusiastic about AI and machine-learning development, and it shows in everything he builds here.',
-        'Want to connect with him? Say hi on LinkedIn!',
+        'Want to connect with him? Say hi on LinkedIn, or see his AI models and projects on Hugging Face!',
     ],
 }

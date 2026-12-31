@@ -35,10 +35,12 @@ class WorldTests(TestCase):
             res = self.client.get(reverse(name))
             self.assertContains(res, 'Om Badhe')
             self.assertContains(res, 'linkedin.com/in/om-badhe-25123b2b7')
+            self.assertContains(res, 'href="https://huggingface.co/frozbite"')
             self.assertContains(res, 'Diploma in Computer Science')
         res = self.client.get(reverse('world:index'))
         self.assertContains(res, 'id="founder-data"')
         self.assertContains(res, 'Do you know Om Badhe?')
+        self.assertContains(res, 'https://huggingface.co/frozbite')
 
     def test_3d_page_has_quest_panel(self):
         res = self.client.get(reverse('world:index'))

@@ -278,6 +278,15 @@ function renderChat() {
     link.rel = 'noopener noreferrer';
     link.textContent = 'Connect on LinkedIn →';
     cardBody.append(tags, link);
+    if (founder.huggingface) {
+      const hf = document.createElement('a');
+      hf.className = 'btn';
+      hf.href = founder.huggingface;
+      hf.target = '_blank';
+      hf.rel = 'noopener noreferrer';
+      hf.textContent = 'Hugging Face profile →';
+      cardBody.append(hf);
+    }
   } else {
     const next = document.createElement('button');
     next.className = 'btn btn--small';

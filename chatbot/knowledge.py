@@ -120,7 +120,7 @@ BLOG POSTS
 {_posts_text()}
 
 THE DEVELOPER
-{f['bio']} Role: {f['role']}. Main interest: {f['interest']}. Education: {', '.join(f['education'])}. LinkedIn: {f['linkedin']}
+{f['bio']} Role: {f['role']}. Main interest: {f['interest']}. Education: {', '.join(f['education'])}. LinkedIn: {f['linkedin']}. Hugging Face (AI models and projects): {f['huggingface']}
 
 REMINDER: add the [[open:...]] tag only when the visitor's latest message is about one of the page topics above. For greetings, thanks and off-topic questions, reply without any tag.
 """
