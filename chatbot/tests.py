@@ -109,6 +109,8 @@ class KnowledgeTests(TestCase):
         for needle in ('Web Development', 'Desktop Application', 'Om Badhe', 'Public post', 'Big Win', '/world/', '/classic/about/'):
             self.assertIn(needle, prompt)
         self.assertNotIn('Hidden draft', prompt)
+        self.assertIn('Never role-play', prompt)
+        self.assertIn('Stay strictly on topic', prompt)
         routes = build_routes()
         self.assertIn('/classic/blog/public-post/', routes)
         self.assertNotIn('/classic/blog/hidden-draft/', routes)
