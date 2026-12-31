@@ -37,6 +37,9 @@ DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
 # Comma-separated host names / IPs the site is served on, e.g. "13.203.223.97,pynatic.com".
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+# Local addresses stay allowed so health checks on the server itself keep working.
+if ALLOWED_HOSTS:
+    ALLOWED_HOSTS += ['127.0.0.1', 'localhost']
 # Needed for form posts (contact, login) when served from a non-localhost address, e.g. "http://13.203.223.97:8000".
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
 
