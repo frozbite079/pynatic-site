@@ -104,7 +104,7 @@ STATS = [('3', 'Disciplines under one roof'), ('1', 'Team from idea to launch'),
 
 FOUNDER = {
     'name': 'Om Badhe',
-    'role': 'Developer of Pynatic',
+    'role': 'Founder & Developer of Pynatic',
     'initials': 'OB',
     'linkedin': 'https://www.linkedin.com/in/om-badhe-25123b2b7/',
     'interest': 'AI / ML development',
@@ -117,15 +117,15 @@ FOUNDER = {
     ],
     'focus': [
         ('AI / ML development', 'Genuinely enthusiastic about building intelligent products, from idea to working feature.'),
-        ('Developer of Pynatic', 'Designed and built this website, including the 3D meadow you can explore.'),
+        ('Founder of Pynatic', 'Started Pynatic and personally designed and built this website, including the 3D meadow you can explore.'),
     ],
     'bio': (
-        'Om Badhe is the developer behind Pynatic. He studied computer science through a Diploma, a B.Tech and an M.Tech, '
+        'Om Badhe is the founder and developer of Pynatic. He studied computer science through a Diploma, a B.Tech and an M.Tech, '
         'and he is especially enthusiastic about AI and machine-learning development.'
     ),
     # What the character in the 3D meadow says, one line per click.
     'dialogue': [
-        'Hey! Do you know Om Badhe? He is the developer who built this whole meadow. Yes, even me!',
+        'Hey! Do you know Om Badhe? He is the founder of Pynatic and the developer who built this whole meadow. Yes, even me!',
         'Om has studied computer science all the way: a Diploma, a B.Tech and an M.Tech. That is a lot of learning!',
         'These days he is really enthusiastic about AI and machine-learning development, and it shows in everything he builds here.',
         'Want to connect with him? Say hi on LinkedIn!',
