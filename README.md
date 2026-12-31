@@ -32,4 +32,15 @@ Open http://127.0.0.1:8000/. Run the tests with `python manage.py test`.
 For a server, also set `DJANGO_ALLOWED_HOSTS` (your IP / domain) and `DJANGO_CSRF_TRUSTED_ORIGINS`, and run
 `python manage.py runserver 0.0.0.0:8000` so it listens on all interfaces (the default only listens on localhost).
 
+## Deploy (systemd)
+
+```bash
+pip install -r requirements.txt
+python manage.py migrate && python manage.py collectstatic --noinput
+sudo cp deploy/pynatic.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now pynatic
+```
+
+Set `DJANGO_SECRET_KEY` in `.env` too. Logs: `journalctl -u pynatic -f`. After a code change: `sudo systemctl restart pynatic`.
+
 `.env` is git-ignored. Never commit keys.
