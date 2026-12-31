@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Chat {{ conv.uid|slice:":8" }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'dashboard:chats' %}">← All chats</a></p>
+    <h1>Chat {{ conv.uid|slice:":8" }}</h1>
+    <p class="muted">Started {{ conv.started_at|date:"d M Y, H:i" }}{% if conv.first_page %} on <code>{{ conv.first_page }}</code>{% endif %} · last active {{ conv.updated_at|date:"d M Y, H:i" }}</p>
+  </div>
+  <div class="actions"><a class="btn btn--ghost link-btn--danger" href="{% url 'dashboard:chats_delete' conv.pk %}">Delete</a></div>
+</div>
+
+<div class="card transcript">
+  {% for m in messages_list %}
+  <div class="turn turn--{{ m.role }}">
+    <span class="turn__who">{{ m.get_role_display }} · {{ m.created_at|date:"H:i" }}</span>
+    <p class="turn__text">{{ m.content|linebreaksbr }}</p>
+    {% if m.open_path %}<span class="pill">Opened {{ m.open_path }}</span>{% endif %}
+  </div>
+  {% empty %}<p class="empty">No messages.</p>{% endfor %}
+</div>
+{% endblock %}

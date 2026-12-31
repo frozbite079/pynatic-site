@@ -8,6 +8,7 @@ from django.urls import reverse
 from world.models import BlogPost, CaseStudy
 
 from .knowledge import build_routes, system_prompt
+from .models import ChatConversation, ChatMessage
 from .views import TagFilter
 
 
@@ -121,6 +122,48 @@ class KnowledgeTests(TestCase):
                 self.assertContains(res, 'Pyantic AI')
         with override_settings(SARVAM_API_KEY=''):
             self.assertNotContains(self.client.get('/'), 'id="pyai"')
+
+
+@override_settings(SARVAM_API_KEY='test-key')
+class ChatHistoryTests(TestCase):
+    CID = '3f2b8c1e-5d0a-4b7e-9c11-0a1b2c3d4e5f'
+
+    def setUp(self):
+        cache.clear()
+        self.url = reverse('chatbot:chat')
+
+    def ask(self, text, cid=CID, chunks=('Hey! ', 'Happy to help. [[open:/classic/services/]]')):
+        body = {'messages': [{'role': 'user', 'content': text}], 'page': '/classic/about/', 'conversation': cid}
+        with mock.patch('chatbot.views.urllib.request.urlopen', return_value=FakeUpstream(chunks)):
+            return events(self.client.post(self.url, json.dumps(body), content_type='application/json'))
+
+    def test_question_and_reply_are_stored_without_the_open_tag(self):
+        self.ask('what do you build?')
+        conv = ChatConversation.objects.get(uid=self.CID)
+        self.assertEqual(conv.first_page, '/classic/about/')
+        user, bot = conv.messages.all()
+        self.assertEqual((user.role, user.content), ('user', 'what do you build?'))
+        self.assertEqual((bot.role, bot.content, bot.open_path), ('assistant', 'Hey! Happy to help.', '/classic/services/'))
+
+    def test_follow_up_joins_the_same_conversation_and_retry_is_not_duplicated(self):
+        self.ask('hi')
+        body = {'messages': [{'role': 'user', 'content': 'pricing?'}], 'page': '/', 'conversation': self.CID}
+        with mock.patch('chatbot.views.urllib.request.urlopen', side_effect=OSError('down')):
+            failed = self.client.post(self.url, json.dumps(body), content_type='application/json')
+        self.assertEqual(failed.status_code, 502)
+        self.ask('pricing?')
+        self.assertEqual(ChatConversation.objects.count(), 1)
+        self.assertEqual(
+            list(ChatMessage.objects.values_list('role', 'content')),
+            [('user', 'hi'), ('assistant', 'Hey! Happy to help.'), ('user', 'pricing?'), ('assistant', 'Hey! Happy to help.')],
+        )
+
+    def test_invalid_or_missing_id_still_answers_but_saves_nothing(self):
+        for cid in ('not-a-uuid', None, 12):
+            evs = self.ask('hello', cid=cid)
+            self.assertTrue(evs[-1].get('done'), cid)
+        self.assertEqual(ChatConversation.objects.count(), 0)
+        self.assertEqual(ChatMessage.objects.count(), 0)
 
 
 class TagFilterTests(TestCase):

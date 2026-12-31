@@ -20,6 +20,8 @@
         <p class="side__label">Content</p>
         <a href="{% url 'dashboard:posts' %}"{% if section == 'posts' %} aria-current="page"{% endif %}><svg width="20" height="20"><use href="#i-post"/></svg>Blog posts</a>
         <a href="{% url 'dashboard:cases' %}"{% if section == 'cases' %} aria-current="page"{% endif %}><svg width="20" height="20"><use href="#i-case"/></svg>Case studies</a>
+        <p class="side__label">Visitors</p>
+        <a href="{% url 'dashboard:chats' %}"{% if section == 'chats' %} aria-current="page"{% endif %}><svg width="20" height="20"><use href="#i-chat"/></svg>AI chats</a>
       </nav>
       <div class="side__foot">
         <a href="{% url 'world:classic' %}" target="_blank" rel="noopener">View website ↗</a>
@@ -54,6 +56,7 @@
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-post" viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12h7M9 15.5h7M9 8.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4H5.5A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   </svg>
   <script src="{% static 'dashboard/js/dashboard.js' %}" defer></script>
 </body>

@@ -25,6 +25,14 @@
   ];
   const WELCOME = `Hi, I'm **${NAME}**. I can tell you about our services, work, blog and the 3D world, and open any page for you. What would you like to know?`;
 
+  function newId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+      const r = Math.floor(Math.random() * 16);
+      return (c === 'x' ? r : (r & 3) | 8).toString(16);
+    });
+  }
+
   let state = load();
   let abort = null;
   let redirectTimer = null;
@@ -32,9 +40,9 @@
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && Array.isArray(s.messages)) return { open: !!s.open, messages: s.messages.slice(-MAX_STORED) };
+      if (s && Array.isArray(s.messages)) return { open: !!s.open, messages: s.messages.slice(-MAX_STORED), cid: s.cid || newId() };
     } catch (_) { /* no storage or corrupt data */ }
-    return { open: false, messages: [] };
+    return { open: false, messages: [], cid: newId() };
   }
   function save() {
     state.messages = state.messages.slice(-MAX_STORED);
@@ -186,6 +194,7 @@
         body: JSON.stringify({
           messages: state.messages.map(({ role, content, open }) => ({ role, content, open: open && open.path })),
           page: location.pathname,
+          conversation: state.cid,
         }),
         signal: abort.signal,
       });
@@ -289,6 +298,7 @@
     if (abort) abort.abort();
     clearTimeout(redirectTimer);
     state.messages = [];
+    state.cid = newId();
     save();
     confirmBar.hidden = true;
     renderAll();

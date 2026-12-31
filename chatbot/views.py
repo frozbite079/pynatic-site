@@ -1,14 +1,18 @@
 import json
+import logging
 import re
+import uuid
 import urllib.error
 import urllib.request
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import DatabaseError
 from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.http import require_POST
 
 from .knowledge import build_routes, system_prompt
+from .models import ChatConversation, ChatMessage
 
 SARVAM_URL = 'https://api.sarvam.ai/v1/chat/completions'
 MAX_HISTORY = 12
@@ -16,6 +20,32 @@ MAX_CHARS = 1000
 RATE_LIMIT = 20
 RATE_WINDOW = 60
 TAG = re.compile(r'^open:(\S+)$')
+MAX_REPLY_CHARS = 4000
+
+log = logging.getLogger(__name__)
+
+
+def _conversation(raw_id, page):
+    try:
+        uid = uuid.UUID(str(raw_id))
+    except (ValueError, TypeError, AttributeError):
+        return None
+    conv, _ = ChatConversation.objects.get_or_create(uid=uid, defaults={'first_page': page[:200]})
+    return conv
+
+
+def _remember(conv, role, content, open_path=''):
+    """Store one message. Saving the history must never break the chat itself, so a database error is only logged."""
+    if conv is None or not content.strip():
+        return
+    try:
+        last = conv.messages.last()
+        if last and (last.role, last.content) == (role, content):
+            return  # the visitor pressed "Try again", so this message is already stored
+        conv.messages.create(role=role, content=content, open_path=open_path)
+        conv.save(update_fields=['updated_at'])
+    except DatabaseError:
+        log.exception('Could not save chat message')
 
 
 class TagFilter:
@@ -99,9 +129,10 @@ def _topic_page(text):
     return next((path for path, names in TOPIC_PAGES.items() if phrase in names), None)
 
 
-def _stream(upstream, routes, fallback=None):
+def _stream(upstream, routes, fallback=None, conv=None):
     filt = TagFilter()
     shown = False
+    reply = ''
     try:
         for raw in upstream:
             line = raw.decode('utf-8', 'ignore').strip()
@@ -117,10 +148,12 @@ def _stream(upstream, routes, fallback=None):
             visible = filt.feed(delta)
             if visible:
                 shown = shown or bool(visible.strip())
+                reply += visible
                 yield _event({'t': visible})
         tail = filt.flush()
         if tail:
             shown = shown or bool(tail.strip())
+            reply += tail
             yield _event({'t': tail})
         if not shown and not filt.tags and not fallback:
             yield _event({'error': 'The assistant did not answer. Please try again.'})
@@ -133,6 +166,7 @@ def _stream(upstream, routes, fallback=None):
                 break
         if target is None and fallback in routes:
             target = {'path': fallback, 'label': routes[fallback]}
+        _remember(conv, 'assistant', reply.strip()[:MAX_REPLY_CHARS], target['path'] if target else '')
         yield _event({'done': True, 'open': target})
     except OSError:
         yield _event({'error': 'The connection dropped. Please try again.'})
@@ -155,6 +189,12 @@ def chat(request):
     if not messages or messages[-1]['role'] != 'user':
         return JsonResponse({'error': 'Send a message first.'}, status=400)
     page = body.get('page') if isinstance(body.get('page'), str) else ''
+    try:
+        conv = _conversation(body.get('conversation'), page)
+        _remember(conv, 'user', messages[-1]['content'])
+    except DatabaseError:
+        log.exception('Could not save chat message')
+        conv = None
 
     payload = {
         'model': settings.SARVAM_MODEL,
@@ -182,7 +222,7 @@ def chat(request):
     except OSError:
         return JsonResponse({'error': 'The assistant is unavailable right now.'}, status=502)
 
-    res = StreamingHttpResponse(_stream(upstream, routes, _topic_page(messages[-1]['content'])), content_type='text/event-stream')
+    res = StreamingHttpResponse(_stream(upstream, routes, _topic_page(messages[-1]['content']), conv), content_type='text/event-stream')
     res['Cache-Control'] = 'no-cache'
     res['X-Accel-Buffering'] = 'no'
     return res

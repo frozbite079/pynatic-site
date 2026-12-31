@@ -44,7 +44,8 @@ http://127.0.0.1:8000/world/ (the "3D world" link in the header): scroll, move t
 - **Pyantic AI chat assistant:** a floating chat on every public page (classic site and the 3D world) that answers questions about the services, case studies,
   blog posts and the developer, using live data from the database. When someone asks about a page it opens it (including the 3D world).
   It calls Sarvam AI (`sarvam-105b`) from the server, so put your key in a git-ignored `.env` file (`SARVAM_API_KEY=...`, see `.env.example`).
-  Each visitor's conversation is kept only in their own browser (localStorage) and can be cleared from the chat header. The name is `CHATBOT_NAME` in `config/settings.py`.
+  Each visitor's conversation is kept in their own browser (localStorage, clearable from the chat header) and also saved anonymously in the database
+  (`chatbot.ChatConversation` / `ChatMessage`: messages, the page they started on, no IP address). Staff read or delete them under **AI chats** in `/dashboard/`. The name is `CHATBOT_NAME` in `config/settings.py`.
   Without a key the chat button is hidden.
 - **Contact form:** visitors enter their name, their own email, an optional mobile number, what they're interested in and a message (classic site and the 3D mailbox). Every message
   is stored in the database and delivered to `pynatic079@gmail.com` (`CONTACT_EMAIL`) with the visitor's address as the reply address. Delivery needs no

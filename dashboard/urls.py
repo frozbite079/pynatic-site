@@ -8,6 +8,9 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
+    path('chats/', views.chat_list, name='chats'),
+    path('chats/<int:pk>/', views.chat_detail, name='chats_detail'),
+    path('chats/<int:pk>/delete/', views.chat_delete, name='chats_delete'),
 ]
 
 for _kind in views.RESOURCES:

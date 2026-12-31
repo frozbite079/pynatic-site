@@ -8,6 +8,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+from chatbot.models import ChatConversation
 from world.models import BlogPost, CaseStudy, PostImage
 
 TEST_MEDIA = tempfile.mkdtemp()
@@ -153,3 +154,35 @@ class DashboardTests(TestCase):
         home = self.client.get(reverse('dashboard:home'))
         self.assertContains(home, 'Blog posts')
         self.assertContains(home, 'Case studies')
+
+
+class ChatHistoryDashboardTests(TestCase):
+    def setUp(self):
+        self.conv = ChatConversation.objects.create(uid='3f2b8c1e-5d0a-4b7e-9c11-0a1b2c3d4e5f', first_page='/classic/')
+        self.conv.messages.create(role='user', content='How much for a <b>mobile</b> app?')
+        self.conv.messages.create(role='assistant', content='Usually 6 to 12 weeks.', open_path='/classic/services/')
+        ChatConversation.objects.create(uid='11111111-1111-4111-8111-111111111111').messages.create(role='user', content='hello there')
+
+    def login(self):
+        self.client.force_login(get_user_model().objects.create_user('boss', password='pw-for-tests-123', is_staff=True))
+
+    def test_staff_only(self):
+        for url in (reverse('dashboard:chats'), reverse('dashboard:chats_detail', args=[self.conv.pk])):
+            self.assertEqual(self.client.get(url).status_code, 302, url)
+        self.client.post(reverse('dashboard:chats_delete', args=[self.conv.pk]))
+        self.assertTrue(ChatConversation.objects.filter(pk=self.conv.pk).exists())
+
+    def test_list_search_transcript_and_delete(self):
+        self.login()
+        res = self.client.get(reverse('dashboard:chats'))
+        self.assertContains(res, 'How much for a &lt;b&gt;mobile&lt;/b&gt; app?')
+        self.assertContains(res, 'hello there')
+        found = self.client.get(reverse('dashboard:chats'), {'q': 'weeks'})
+        self.assertContains(found, 'mobile')
+        self.assertNotContains(found, 'hello there')
+        detail = self.client.get(reverse('dashboard:chats_detail', args=[self.conv.pk]))
+        self.assertContains(detail, 'Usually 6 to 12 weeks.')
+        self.assertContains(detail, '/classic/services/')
+        self.client.post(reverse('dashboard:chats_delete', args=[self.conv.pk]))
+        self.assertFalse(ChatConversation.objects.filter(pk=self.conv.pk).exists())
+        self.assertEqual(ChatConversation.objects.count(), 1)

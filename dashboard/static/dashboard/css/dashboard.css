@@ -223,3 +223,11 @@ input[type='color'].input { padding: 0.2rem; height: 2.7rem; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* AI chat transcripts */
+.transcript { display: grid; gap: 0.9rem; }
+.turn { max-width: 46rem; padding: 0.8rem 1rem; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+.turn--user { justify-self: end; background: color-mix(in srgb, var(--brand) 12%, var(--surface)); border-color: transparent; }
+.turn__who { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.25rem; }
+.turn__text { margin: 0; white-space: normal; overflow-wrap: anywhere; }
+.turn .pill { margin-top: 0.5rem; }

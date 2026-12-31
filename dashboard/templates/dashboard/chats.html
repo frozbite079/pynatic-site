@@ -1,0 +1,42 @@
+{% extends "dashboard/base.html" %}
+{% block title %}AI chats{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ total }} total</p>
+    <h1>AI chats</h1>
+    <p class="muted">What visitors asked Pyantic AI. Chats are anonymous: only the messages and the page they started on are saved.</p>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search what visitors said…" aria-label="Search">
+  <button class="btn btn--ghost" type="submit">Search</button>
+  {% if q %}<a class="link-btn" href="{% url 'dashboard:chats' %}">Clear</a>{% endif %}
+</form>
+
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>First question</th><th class="hide-sm">Messages</th><th class="hide-sm">Started on</th><th>Last active</th><th class="right">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><a class="title-cell" href="{% url 'dashboard:chats_detail' r.conv.pk %}"><strong>{{ r.first|truncatechars:90 }}</strong></a></td>
+        <td class="hide-sm muted">{{ r.conv.total }}</td>
+        <td class="hide-sm muted">{{ r.conv.first_page|default:"—" }}</td>
+        <td class="muted">{{ r.conv.updated_at|date:"d M Y, H:i" }}</td>
+        <td class="right"><span class="row-actions">
+          <a class="link-btn" href="{% url 'dashboard:chats_detail' r.conv.pk %}">Read</a>
+          <a class="link-btn link-btn--danger" href="{% url 'dashboard:chats_delete' r.conv.pk %}">Delete</a>
+        </span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty">{% if q %}No chats match “{{ q }}”.{% else %}No chats yet. They appear here once visitors use the assistant.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

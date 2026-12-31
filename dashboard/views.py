@@ -6,13 +6,14 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import user_passes_test
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
+from chatbot.models import ChatConversation
 from world.models import BlogPost, CaseStudy
 
 from .forms import BlogPostForm, CaseImageFormSet, CaseStudyForm, PostImageFormSet, StaffLoginForm
@@ -117,6 +118,7 @@ def home(request):
     stats = [
         {'label': 'Blog posts', 'value': BlogPost.objects.count(), 'note': f'{BlogPost.objects.filter(published=False).count()} draft(s)', 'url': reverse('dashboard:posts')},
         {'label': 'Case studies', 'value': CaseStudy.objects.count(), 'note': f'{CaseStudy.objects.filter(published=False).count()} draft(s)', 'url': reverse('dashboard:cases')},
+        {'label': 'AI chats', 'value': ChatConversation.objects.count(), 'note': 'saved conversations', 'url': reverse('dashboard:chats')},
     ]
     return page(
         request, 'dashboard/home.html', 'home', stats=stats,
@@ -200,3 +202,39 @@ def item_toggle(request, kind, pk):
     obj.save(update_fields=['published'])
     messages.success(request, f'“{obj}” is now {"published" if obj.published else "a draft"}.')
     return redirect(_safe_next(request, reverse(f'dashboard:{kind}')))
+
+
+# ---- AI chat history ----------------------------------------------------------
+
+@staff_required
+def chat_list(request):
+    qs = ChatConversation.objects.annotate(total=Count('messages')).order_by('-updated_at', '-pk')
+    q = request.GET.get('q', '').strip()
+    if q:
+        qs = qs.filter(messages__content__icontains=q).distinct()
+    page_obj = _paginate(request, qs)
+    rows = []
+    for conv in page_obj:
+        first = conv.messages.filter(role='user').first()
+        rows.append({'conv': conv, 'first': first.content if first else '—'})
+    return page(
+        request, 'dashboard/chats.html', 'chats', rows=rows, page_obj=page_obj, q=q,
+        total=ChatConversation.objects.count(),
+    )
+
+
+@staff_required
+def chat_detail(request, pk):
+    conv = get_object_or_404(ChatConversation, pk=pk)
+    return page(request, 'dashboard/chat_detail.html', 'chats', conv=conv, messages_list=conv.messages.all())
+
+
+@staff_required
+@require_http_methods(['GET', 'POST'])
+def chat_delete(request, pk):
+    conv = get_object_or_404(ChatConversation, pk=pk)
+    if request.method == 'POST':
+        conv.delete()
+        messages.success(request, 'Deleted the conversation.')
+        return redirect('dashboard:chats')
+    return page(request, 'dashboard/chat_delete.html', 'chats', conv=conv)
