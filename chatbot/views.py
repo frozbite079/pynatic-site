@@ -79,7 +79,11 @@ class TagFilter:
 
 
 def _client_ip(request):
-    return request.META.get('REMOTE_ADDR', 'unknown')
+    addr = request.META.get('REMOTE_ADDR', 'unknown')
+    # Behind the local nginx every request comes from loopback; nginx puts the real visitor address in X-Real-IP.
+    if addr in ('127.0.0.1', '::1'):
+        return request.META.get('HTTP_X_REAL_IP') or addr
+    return addr
 
 
 def _rate_limited(request):

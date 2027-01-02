@@ -99,6 +99,26 @@ class ChatApiTests(TestCase):
         self.assertEqual(codes[:20], [200] * 20)
         self.assertEqual(codes[20:], [429, 429])
 
+    def test_rate_limit_is_per_visitor_behind_the_nginx_proxy(self):
+        msg = [{'role': 'user', 'content': 'hi'}]
+        with mock.patch('chatbot.views.urllib.request.urlopen', side_effect=lambda *a, **k: FakeUpstream(['ok'])):
+            for _ in range(21):
+                self.client.post(self.url, json.dumps({'messages': msg, 'page': '/'}), content_type='application/json',
+                                 headers={'X-Real-IP': '203.0.113.5'})
+            blocked = self.client.post(self.url, json.dumps({'messages': msg, 'page': '/'}), content_type='application/json',
+                                       headers={'X-Real-IP': '203.0.113.5'})
+            other = self.client.post(self.url, json.dumps({'messages': msg, 'page': '/'}), content_type='application/json',
+                                     headers={'X-Real-IP': '203.0.113.9'})
+        self.assertEqual((blocked.status_code, other.status_code), (429, 200))
+
+    def test_forwarded_header_is_ignored_when_the_request_is_not_from_the_local_proxy(self):
+        msg = [{'role': 'user', 'content': 'hi'}]
+        with mock.patch('chatbot.views.urllib.request.urlopen', side_effect=lambda *a, **k: FakeUpstream(['ok'])):
+            codes = [self.client.post(self.url, json.dumps({'messages': msg, 'page': '/'}), content_type='application/json',
+                                      REMOTE_ADDR='198.51.100.7', headers={'X-Real-IP': f'10.0.0.{i}'}).status_code
+                     for i in range(22)]
+        self.assertEqual(codes[-2:], [429, 429])
+
 
 class KnowledgeTests(TestCase):
     def test_prompt_contains_site_content_but_not_drafts(self):

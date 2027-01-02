@@ -43,4 +43,28 @@ sudo systemctl daemon-reload && sudo systemctl enable --now pynatic
 
 Set `DJANGO_SECRET_KEY` in `.env` too. Logs: `journalctl -u pynatic -f`. After a code change: `sudo systemctl restart pynatic`.
 
+### nginx + HTTPS (pynatic.com)
+
+Point the domain's DNS `A` records (`pynatic.com` and `www`) at the server's public IP, and open ports 80 and 443 in the AWS security group.
+
+```bash
+sudo apt update && sudo apt install -y nginx certbot python3-certbot-nginx
+sudo cp deploy/nginx-pynatic.conf /etc/nginx/sites-available/pynatic
+sudo ln -s /etc/nginx/sites-available/pynatic /etc/nginx/sites-enabled/pynatic
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d pynatic.com -d www.pynatic.com
+```
+
+Then add to the server's `.env` and restart (`sudo systemctl restart pynatic`):
+
+```
+DJANGO_ALLOWED_HOSTS=pynatic.com,www.pynatic.com,35.154.184.73
+DJANGO_CSRF_TRUSTED_ORIGINS=https://pynatic.com,https://www.pynatic.com
+DJANGO_BEHIND_PROXY=1
+SITE_URL=https://pynatic.com
+```
+
+Once nginx works, change `--bind 0.0.0.0:8000` to `--bind 127.0.0.1:8000` in `deploy/pynatic.service` so only nginx can reach the app.
+
 `.env` is git-ignored. Never commit keys.

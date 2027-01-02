@@ -42,6 +42,9 @@ if ALLOWED_HOSTS:
     ALLOWED_HOSTS += ['127.0.0.1', 'localhost']
 # Needed for form posts (contact, login) when served from a non-localhost address, e.g. "http://13.203.223.97:8000".
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
+# Set DJANGO_BEHIND_PROXY=1 when nginx terminates HTTPS, so Django knows the visitor used https.
+if os.environ.get('DJANGO_BEHIND_PROXY') == '1':
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
