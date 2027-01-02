@@ -73,6 +73,11 @@ class ClassicSiteTests(TestCase):
             self.assertContains(res, 'Pynatic')
         self.assertContains(self.client.get(reverse('world:classic')), 'AI Development')
 
+    def test_public_pages_answer_head_requests_for_uptime_monitors(self):
+        for name in ('classic', 'index', 'classic_services', 'classic_about', 'classic_cases', 'classic_blog'):
+            self.assertEqual(self.client.head(reverse(f'world:{name}')).status_code, 200, name)
+        self.assertEqual(self.client.post(reverse('world:classic')).status_code, 405)
+
     def test_classic_site_is_the_landing_page(self):
         self.assertContains(self.client.get('/'), 'Digital products')
         self.assertEqual(reverse('world:index'), '/world/')

@@ -1,7 +1,7 @@
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from . import content
 from .forms import ContactForm
@@ -19,7 +19,7 @@ def _cases(request=None):
     return qs if request is not None and request.user.is_staff else qs.filter(published=True)
 
 
-@require_GET
+@require_safe
 def index(request):
     services = [s.as_dict() for s in Service.objects.all()]
     interests = [s['title'] for s in services] + ['Something else']
@@ -54,7 +54,7 @@ def _classic_ctx(**extra):
     }
 
 
-@require_GET
+@require_safe
 def classic_home(request):
     return render(request, 'world/classic/home.html', _classic_ctx(
         process=content.PROCESS, faq=content.FAQ, active='home', quote=content.QUOTE,
@@ -62,12 +62,12 @@ def classic_home(request):
     ))
 
 
-@require_GET
+@require_safe
 def classic_services(request):
     return render(request, 'world/classic/services.html', _classic_ctx(engagements=content.ENGAGEMENTS, active='services'))
 
 
-@require_GET
+@require_safe
 def classic_service(request, slug):
     service = get_object_or_404(Service, slug=slug)
     others = [s for s in _classic_ctx()['all_services'] if s['slug'] != slug]
@@ -76,33 +76,33 @@ def classic_service(request, slug):
     ))
 
 
-@require_GET
+@require_safe
 def classic_about(request):
     return render(request, 'world/classic/about.html', _classic_ctx(process=content.PROCESS, active='about'))
 
 
-@require_GET
+@require_safe
 def classic_cases(request):
     return render(request, 'world/classic/cases.html', _classic_ctx(
         cases=[c.as_dict() for c in _cases(request)], active='cases',
     ))
 
 
-@require_GET
+@require_safe
 def classic_case(request, slug):
     case = get_object_or_404(_cases(request), slug=slug)
     others = [c.as_dict() for c in _cases().exclude(pk=case.pk)[:2]]
     return render(request, 'world/classic/case_detail.html', _classic_ctx(case=case.as_dict(), others=others, active='cases'))
 
 
-@require_GET
+@require_safe
 def classic_blog(request):
     return render(request, 'world/classic/blog.html', _classic_ctx(
         posts=[p.as_dict() for p in _posts(request)], active='blog',
     ))
 
 
-@require_GET
+@require_safe
 def classic_post(request, slug):
     post = get_object_or_404(_posts(request), slug=slug)
     more = [p.as_dict() for p in _posts().exclude(pk=post.pk)[:2]]
